@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>האימונים של רומי</title>
+<meta name="theme-color" content="#F7995A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="האימונים">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Secular+One&family=Assistant:wght@400;600;700&display=swap">
+<style>
+/* Layout: one phone-width column. Today's workout is the hero; the week strip above it, everything else small below. */
+:root{
+  --bg:#FFF5EA; --surface:#FFFFFF; --sunk:#FCE6D2; --ink:#2B1B12; --muted:#7B6252; --line:#F1D9C4;
+  --accent:#EE7F3B; --on-accent:#2A1508; --glow:#FFD45C; --good:#1F8A55; --danger:#C0392B;
+  --hero1:#F7995A; --hero2:#F27BA0; --on-hero:#2A1508; --prop:#F27BA0; --c1:#F27BA0; --c2:#5B7FE0; --paw:rgba(238,127,59,.07);
+  --f-display:"Secular One","Assistant",system-ui,sans-serif;
+  --f-body:"Assistant",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1E1613; --surface:#2A201B; --sunk:#382A23; --ink:#FBEFE4; --muted:#C4AC9C; --line:#46362D;
+  --accent:#F59A5E; --on-accent:#2A1508; --glow:#FFD45C; --good:#5CCB8F; --danger:#FF8A80;
+  --hero1:#EC8A4C; --hero2:#E06F94; --on-hero:#2A1508; --prop:#F59AB4; --c1:#F27BA0; --c2:#7F9CF0; --paw:rgba(245,154,94,.07); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1E1613; --surface:#2A201B; --sunk:#382A23; --ink:#FBEFE4; --muted:#C4AC9C; --line:#46362D;
+  --accent:#F59A5E; --on-accent:#2A1508; --glow:#FFD45C; --good:#5CCB8F; --danger:#FF8A80;
+  --hero1:#EC8A4C; --hero2:#E06F94; --on-hero:#2A1508; --prop:#F59AB4; --c1:#F27BA0; --c2:#7F9CF0; --paw:rgba(245,154,94,.07); color-scheme:dark}
+html,body{background:var(--bg)}
+body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%23EE7F3B' fill-opacity='.07'%3E%3Cg transform='translate(20 22) rotate(-18)'%3E%3Cellipse cx='12' cy='16' rx='6' ry='5'/%3E%3Cellipse cx='5' cy='10' rx='2.4' ry='3'/%3E%3Cellipse cx='9.5' cy='5.6' rx='2.4' ry='3'/%3E%3Cellipse cx='14.5' cy='5.6' rx='2.4' ry='3'/%3E%3Cellipse cx='19' cy='10' rx='2.4' ry='3'/%3E%3C/g%3E%3Cg transform='translate(76 74) rotate(16)'%3E%3Cellipse cx='12' cy='16' rx='6' ry='5'/%3E%3Cellipse cx='5' cy='10' rx='2.4' ry='3'/%3E%3Cellipse cx='9.5' cy='5.6' rx='2.4' ry='3'/%3E%3Cellipse cx='14.5' cy='5.6' rx='2.4' ry='3'/%3E%3Cellipse cx='19' cy='10' rx='2.4' ry='3'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+body{color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.45}
+*{box-sizing:border-box}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.app{direction:rtl;max-width:520px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 60px;display:grid;gap:18px}
+.top{display:flex;align-items:center;gap:10px}
+.top h1{font-family:var(--f-display);font-weight:400;font-size:22px;margin:0;line-height:1.1}
+.spacer{flex:1}
+.iconbtn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}
+.people{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px 4px 5px;font-size:15px;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.chip img{width:24px;height:24px;border-radius:50%;display:block}
+.hello{font-size:15px;color:var(--muted)}
+/* week strip */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.wd{display:grid;gap:4px;justify-items:center;font-size:13px;color:var(--muted)}
+.dot{width:38px;height:38px;max-width:100%;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;color:var(--muted);background:var(--sunk);border:2px solid transparent}
+.dot.plan{background:transparent;border:2px dashed var(--muted)}
+.dot.done{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.dot .paw{width:20px;height:20px;fill:currentColor}
+.dot.miss{opacity:.45}
+.wd.today{color:var(--ink);font-weight:700}
+.wd.today .dot:not(.done){border-color:var(--glow);border-style:solid}
+.weekline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15px;color:var(--muted)}
+.weekline b{color:var(--ink);font-variant-numeric:tabular-nums}
+/* hero */
+.hero{position:relative;background:linear-gradient(135deg,var(--hero1),var(--hero2));color:var(--on-hero);border-radius:22px;padding:22px 20px;display:grid;gap:12px;box-shadow:0 6px 18px -8px color-mix(in srgb,var(--hero2) 70%,transparent)}
+.hero .eyebrow{font-size:13px;letter-spacing:.06em;opacity:.8;font-weight:700}
+.hero h2{font-family:var(--f-display);font-weight:400;font-size:34px;line-height:1.05;margin:0;text-wrap:balance}
+.hero .meta{opacity:.85;font-size:15px}
+.hero .steps{opacity:.85;font-size:15px;line-height:1.5}
+.go{border:0;border-radius:16px;padding:16px;font-size:20px;font-weight:700;background:var(--glow);color:#2A1508;width:100%;box-shadow:0 3px 0 rgba(42,21,8,.28)}
+.go:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(42,21,8,.28)}
+.go.alt{background:transparent;color:inherit;border:1.5px solid currentColor;font-size:16px;padding:11px;font-weight:600;box-shadow:none}
+.hero .row{display:grid;gap:8px}
+.hero.calm{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.hero.calm .go.alt{color:var(--ink)}
+.pickgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pick{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 12px;text-align:start;display:grid;gap:2px}
+.pick b{font-size:16px}
+.pick span{font-size:13px;color:var(--muted)}
+.hero:not(.calm) .pick{background:rgba(255,255,255,.35);color:inherit;border-color:rgba(42,21,8,.2)}
+.hero:not(.calm) .pick span{color:inherit;opacity:.75}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px}
+.card h3{margin:0;font-size:16px}
+.muted{color:var(--muted);font-size:15px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 14px;font-weight:600;font-size:15px}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn.ghost{border-color:transparent;background:none;color:var(--muted)}
+.btn.danger{color:var(--danger)}
+.btn.sm{padding:4px 10px;font-size:14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 13px;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.partner{display:flex;align-items:center;gap:10px}
+.partner img{width:30px;height:30px;border-radius:50%}
+.mini{display:flex;gap:3px;direction:rtl}
+.mini i{width:10px;height:10px;border-radius:50%;background:var(--sunk)}
+.mini i.p{background:transparent;border:1.5px dashed var(--muted)}
+.mini i.d{background:var(--accent)}
+.weeks{display:flex;gap:6px;direction:ltr;justify-content:flex-start}
+.wk{flex:1;max-width:40px;display:grid;gap:4px;justify-items:center;font-size:11px;color:var(--muted)}
+.wk span{width:100%;aspect-ratio:1;max-width:100%;border-radius:8px;background:var(--sunk);display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--muted)}
+.wk span.part{background:color-mix(in srgb,var(--accent) 35%,var(--sunk));color:var(--ink)}
+.wk span.met{background:var(--accent);color:var(--on-accent)}
+.hist{display:grid;gap:0}
+.hrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.hrow:first-child{border-top:0}
+.hrow .d{color:var(--muted);font-variant-numeric:tabular-nums;min-width:64px}
+.hrow .t{flex:1;min-width:0}
+.empty{color:var(--muted);text-align:center;padding:30px 10px}
+.err{color:var(--danger);font-size:15px}
+/* run mode */
+.run{display:grid;gap:16px}
+.runtop{display:flex;align-items:center;gap:10px}
+.prog{height:6px;border-radius:3px;background:var(--sunk);overflow:hidden}
+.prog span{display:block;height:100%;background:var(--accent)}
+.stepcard{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px 20px;display:grid;gap:14px;justify-items:center;text-align:center}
+.stepcard .lbl{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--muted)}
+.stepcard h2{font-family:var(--f-display);font-weight:400;font-size:36px;line-height:1.05;margin:0;text-wrap:balance}
+.stepcard .cue{color:var(--muted);max-width:34ch}
+.target{font-family:var(--f-display);font-size:28px}
+.clock{font-family:var(--f-display);font-size:72px;line-height:1;font-variant-numeric:tabular-nums;direction:ltr}
+.sets{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.set{width:60px;height:60px;border-radius:50%;border:2px solid var(--line);background:var(--bg);font-size:20px;font-weight:700}
+.set.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.kg{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap}
+.kg button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:22px}
+.kg input{width:90px;text-align:center;font-size:24px;font-weight:700;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--bg)}
+.hint{font-size:14px;color:var(--muted)}
+.rest{background:var(--sunk);border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:12px;width:100%;justify-content:center}
+.rest b{font-family:var(--f-display);font-size:28px;font-weight:400;font-variant-numeric:tabular-nums;direction:ltr}
+.next{display:grid;grid-template-columns:auto 1fr;gap:10px}
+.upnext{font-size:14px;color:var(--muted);text-align:center}
+.feel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.feel button{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:16px 6px;font-weight:700;font-size:17px}
+.feel button small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.big-done{font-family:var(--f-display);font-size:44px;line-height:1}
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(8,12,10,.5);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{direction:rtl;background:var(--bg);width:100%;max-width:520px;max-height:92%;overflow:auto;border-radius:20px 20px 0 0;padding:20px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:grid;gap:16px}
+.sheet h2{font-family:var(--f-display);font-weight:400;font-size:24px;margin:0}
+.fld{display:grid;gap:6px}
+.fld .lab{font-size:14px;font-weight:700;color:var(--muted)}
+.dayrow{display:grid;grid-template-columns:70px 1fr;gap:8px;align-items:center}
+select.inp,input.inp{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 10px;width:100%;min-width:0}
+.daychips{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.daychips button{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 0;font-weight:700}
+.daychips button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.lib{display:grid;gap:6px}
+.lib .pick{grid-template-columns:1fr auto;align-items:center}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}}.set.on{animation:pop .2s}@keyframes pop{50%{transform:scale(1.12)}}}
+.fig{width:min(220px,70%);height:auto;display:block}
+.energy{display:grid;gap:8px}
+.energy button{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:14px 16px;text-align:start;display:grid;gap:2px}
+.energy button b{font-size:19px}
+.energy button span{color:var(--muted);font-size:14px}
+.cheer{display:flex;align-items:center;gap:12px;background:var(--surface);border:2px solid var(--glow);border-radius:16px;padding:12px 14px}
+.cheer .hand{font-size:30px;line-height:1}
+.hfrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hf{border:0;background:var(--glow);color:#1E1A08;border-radius:999px;padding:7px 16px;font-weight:700;font-size:16px}
+.sent{color:var(--good);font-weight:700;font-size:14px}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.badge{border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;background:color-mix(in srgb,var(--glow) 30%,var(--surface));color:var(--ink);border:1px solid var(--glow)}
+.badge.locked{background:none;border:1px dashed var(--line);color:var(--muted);font-weight:600}
+.flash{border-color:var(--good)}
+.flash.big{border:2px solid var(--glow);background:color-mix(in srgb,var(--glow) 18%,var(--surface))}
+.flash b{font-size:18px}
+.pr{font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--glow) 25%,var(--surface));border-radius:10px;padding:6px 12px}
+.prtag{color:var(--ink)}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .3s}.cheer .hand{animation:wave 1.2s ease-in-out 2}@keyframes wave{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}}
+
+/* cats */
+.cat{display:block;height:auto;overflow:visible}
+.peeks{position:absolute;top:-50px;left:14px;display:flex;align-items:flex-end;gap:2px;pointer-events:none}
+.peeks .cat{width:74px}
+.hero.has-cat{margin-top:40px}
+.bubble{position:absolute;top:-44px;left:var(--bl,96px);background:var(--surface);color:var(--ink);border:2px solid var(--ink);border-radius:14px;padding:3px 11px;font-weight:700;font-size:14px;white-space:nowrap}
+.bubble::after{content:"";position:absolute;left:-7px;bottom:6px;width:10px;height:10px;background:var(--surface);border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg)}
+.calmcat{display:flex;align-items:center;gap:10px}.calmcat .cat{width:104px;flex:none}
+.duo{display:flex;justify-content:center;gap:4px}.duo .cat{width:104px}
+.title-cats{display:flex;gap:0}.title-cats .cat{width:30px}
+.rest .cat{width:58px}
+.flashrow{display:flex;align-items:center;gap:12px}.flashrow .cat{width:64px;flex:none}
+.loading{display:grid;justify-items:center;gap:8px}.loading .cat{width:150px}
+.paw{width:1.1em;height:1.1em;fill:currentColor;display:inline-block;vertical-align:-.15em}
+.cheer .hand .paw{width:32px;height:32px;fill:var(--accent)}
+.week .wd:nth-child(odd) .dot.done .paw{transform:rotate(-14deg)}.week .wd:nth-child(even) .dot.done .paw{transform:rotate(12deg)}
+.card h3{font-family:var(--f-display);font-weight:400;font-size:18px}
+.badge{background:color-mix(in srgb,var(--c1) 22%,var(--surface));border-color:var(--c1)}
+.badge:nth-child(3n+2){background:color-mix(in srgb,var(--glow) 35%,var(--surface));border-color:var(--glow)}
+.badge:nth-child(3n){background:color-mix(in srgb,var(--c2) 20%,var(--surface));border-color:var(--c2)}
+.badge.locked{background:none;border:1px dashed var(--line)}
+.prog span{background:linear-gradient(90deg,var(--hero1),var(--hero2))}
+
+@media (prefers-reduced-motion:no-preference){.peeks .cat{animation:bob 3.2s ease-in-out infinite;transform-origin:50% 100%}.peeks .cat+.cat{animation-delay:-1.6s}@keyframes bob{50%{transform:translateY(3px) rotate(-2deg)}}.zz text{animation:zz 2.4s ease-in-out infinite}.zz text+text{animation-delay:-1.2s}@keyframes zz{50%{opacity:.25;transform:translateY(-3px)}}.duo .cat{animation:hop .6s ease-out 3}.duo .cat+.cat{animation-delay:.15s}@keyframes hop{40%{transform:translateY(-10px)}}}
+
+.iconbtn.q{width:34px;height:34px;padding:0;display:grid;place-items:center;font-size:17px}
+.catscard .catrow{display:flex;justify-content:center;gap:10px;position:relative}
+.petcat{border:0;background:none;padding:0;width:min(120px,40%)}.petcat .cat{width:100%}
+.petbub{position:absolute;top:-8px;transform:translateX(-50%);background:var(--surface);border:2px solid var(--ink);border-radius:12px;padding:1px 10px;font-weight:700;font-size:14px;white-space:nowrap;pointer-events:none}
+.moodline{text-align:center;font-weight:700;text-wrap:balance}
+.treats{display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap;font-size:15px}
+.fish{width:28px;height:16px;flex:none}
+.nextprize{text-align:center;font-size:14px;color:var(--muted)}.nextprize b{color:var(--ink)}
+.couple{display:flex;align-items:center;gap:10px;border-radius:12px;padding:10px 12px;background:var(--sunk)}
+.couple.on{background:color-mix(in srgb,var(--c1) 20%,var(--surface));border:1.5px solid var(--c1)}
+.couple .cat{width:44px;flex:none}.couple>.paw{width:26px;height:26px;fill:var(--accent);flex:none}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px}
+.tile{background:var(--sunk);border-radius:12px;padding:10px 6px;display:grid;justify-items:center}
+.tile b{font-family:var(--f-display);font-size:26px;font-weight:400;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile span{font-size:13px;color:var(--muted)}
+.month.recap{border:2px solid var(--glow)}
+.monthhead{display:flex;align-items:center;gap:10px}.monthhead .cat{width:60px;flex:none}
+.remind .cat{width:64px;flex:none}
+.remdays{display:grid;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.swap{margin-top:-6px}
+.guide{display:grid;gap:14px;justify-items:center;text-align:center}
+.guide .art{min-height:140px;display:grid;place-items:center;width:100%}
+.guide .duo .cat{width:min(120px,38vw)}.guide .gcat{width:90px;margin:0 auto}.guide .art>.cat{width:110px}
+.gdots{display:flex;gap:6px;justify-content:center}.gdots i{width:8px;height:8px;border-radius:4px;background:var(--line)}.gdots i.on{background:var(--accent);width:22px}
+.gnav{display:grid;grid-template-columns:auto 1fr;gap:8px;width:100%}.gnav .btn{padding:0 18px}
+@media (prefers-reduced-motion:no-preference){.cat.hop{animation:hop .5s ease-out}.petbub{animation:pop .3s}}
+
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;-webkit-tap-highlight-color:transparent}
+#gate{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-items:center;padding:24px 16px;overflow:auto;direction:rtl}
+.gcard{max-width:400px;width:100%;display:grid;gap:14px;justify-items:center;text-align:center}
+.gcard h2{margin:0;font-family:var(--f-display)}.gcard p{margin:0}
+.gform{display:grid;gap:10px;width:100%}.gform label{display:grid;gap:4px;text-align:start;font-weight:600}
+input,select{font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.okmsg{color:var(--good);font-weight:600}
+ol.steps{text-align:start;margin:0;padding-inline-start:22px;display:grid;gap:8px}
+.nset{display:grid;gap:12px;width:100%}.nset select{margin-inline-start:8px}
+.top{gap:8px}.top h1{flex:1;min-width:0;font-size:clamp(19px,5.6vw,22px)}.top .spacer{display:none}.top .iconbtn{flex:none}
+html,body{overflow-x:hidden}
+</style>
+</head>
+<body>
+<div id="gate" hidden></div>
+<div class="app" id="app"><div class="empty">טוען…</div></div>
+
+<script>
+(function(){
+document.documentElement.lang='he';
+// ---------- workout library ----------
+const T=(name,sec,cue)=>({t:'time',name,sec,cue:cue||''});
+const S=(name,sets,reps,cue,kg=true)=>({t:'sets',name,sets,reps,cue:cue||'',kg});
+const R=(name,reps,cue)=>({t:'reps',name,reps,cue:cue||''});
+function rounds(n,list){const out=[];for(let r=1;r<=n;r++)for(const s of list)out.push(Object.assign({},s,{round:r,rounds:n}));return out}
+function intervals(n,fast,easy){const out=[];for(let i=1;i<=n;i++){out.push(Object.assign(T('מהר',fast,'מאמץ חזק אבל בשליטה'),{round:i,rounds:n}));out.push(Object.assign(T('קל',easy,'ריצה איטית או הליכה, לנשום'),{round:i,rounds:n}))}return out}
+const LIB={
+  homeA:{name:'משקולות בבית א׳',where:'בבית, זוג משקולות',min:30,short:12,
+    steps:[T('חימום',180,'הליכה במקום, סיבובי כתפיים וירכיים'),S('גובלט סקוואט',3,10,'משקולת אחת צמודה לחזה, לשבת אחורה עם גב ישר',true),S('חתירה במשקולת',3,'10 לכל יד','יד ונגד על כיסא, למשוך את המשקולת למותן'),S('לחיצת חזה על הרצפה',3,10,'שכיבה על הגב, להוריד עד שהמרפקים נוגעים ברצפה'),S('דדליפט רומני',3,10,'משקולות צמודות לרגליים, ירכיים אחורה וגב ישר'),S('פלאנק',2,'30 שנ׳','גוף בקו ישר, בטן אסופה',false)],
+    shortSteps:[T('חימום',60,'הליכה במקום'),S('גובלט סקוואט',2,10,'גב ישר, לשבת אחורה'),S('חתירה במשקולת',2,'10 לכל יד','למשוך למותן'),S('לחיצת חזה על הרצפה',2,10,'לאט למטה')]},
+  homeB:{name:'משקולות בבית ב׳',where:'בבית, זוג משקולות',min:30,short:12,
+    steps:[T('חימום',180,'הליכה במקום, סיבובי כתפיים וירכיים'),S('לאנג׳ים לאחור',3,'8 לכל רגל','צעד אחורה, ברך אחורית כמעט לרצפה, לעלות דרך העקב הקדמי'),S('לחיצת כתפיים',3,8,'משקולות מגובה הכתפיים למעלה, בלי לקשת את הגב'),S('גשר עכוז עם משקולת',3,12,'משקולת על האגן, לדחוף מהעקבים ולכווץ למעלה'),S('פרפר הפוך',3,12,'גוף נטוי קדימה, לפתוח ידיים לצדדים עם משקל קל'),S('כפיפת מרפקים',2,12,'מרפקים צמודים לגוף, לרדת לאט'),S('דד באג',2,10,'על הגב, יד ורגל נגדיות נפתחות לאט',false)],
+    shortSteps:[T('חימום',60,'הליכה במקום'),S('לאנג׳ים לאחור',2,'8 לכל רגל','ברך אחורית כמעט לרצפה'),S('לחיצת כתפיים',2,8,'בלי לקשת את הגב'),S('גשר עכוז עם משקולת',2,12,'לכווץ למעלה')]},
+  circuit:{name:'סבב משקולות מהיר',where:'בבית, זוג משקולות',min:20,short:10,
+    steps:[T('חימום',120,'הליכה במקום, סיבובי ידיים'),...rounds(3,[R('גובלט סקוואט',12,'משקולת צמודה לחזה'),R('חתירה בשתי ידיים',10,'גוף נטוי קדימה, למשוך למותניים'),R('לחיצת כתפיים',10,'בלי לקשת את הגב'),R('דדליפט רומני',10,'ירכיים אחורה, גב ישר'),T('מנוחה',60,'לשתות, לנשום')])],
+    shortSteps:[T('חימום',60,'הליכה במקום'),...rounds(2,[R('גובלט סקוואט',12,'משקולת צמודה לחזה'),R('חתירה בשתי ידיים',10,'למשוך למותניים'),R('לחיצת כתפיים',10,'בלי לקשת את הגב'),T('מנוחה',45,'לנשום')])]},
+  walk:{name:'הליכה מהירה',where:'בחוץ',min:30,short:15,
+    steps:[T('הליכה רגילה',180,'להתחיל בנחת'),T('הליכה מהירה',1440,'קצב שקצת מתנשפים בו, אבל אפשר לדבר'),T('הליכה רגילה',180,'להאט לאט')],
+    shortSteps:[T('הליכה מהירה',900,'קצב שקצת מתנשפים בו')]},
+  walkInt:{name:'הליכה בשינויי קצב',where:'בחוץ, עדיף עם עליות',min:30,short:15,
+    steps:[T('הליכה רגילה',300,'חימום בקצב נוח'),...intervals(5,180,120).map(s=>Object.assign(s,s.name==='מהר'?{name:'הליכה מהירה מאוד',cue:'הכי מהר שאפשר בלי לרוץ, או עלייה'}:{name:'הליכה רגילה',cue:'להוריד קצב ולנשום'})),T('הליכה רגילה',300,'שחרור')],
+    shortSteps:[T('הליכה רגילה',120,'חימום'),...intervals(3,180,120).map(s=>Object.assign(s,s.name==='מהר'?{name:'הליכה מהירה מאוד',cue:'הכי מהר שאפשר בלי לרוץ'}:{name:'הליכה רגילה',cue:'להוריד קצב'}))]},
+  longWalk:{name:'הליכה ארוכה',where:'בחוץ',min:50,short:25,
+    steps:[T('הליכה',3000,'קצב נעים ויציב. אפשר עם חברה, פודקאסט או מוזיקה')],
+    shortSteps:[T('הליכה',1500,'קצב נעים ויציב')]},
+  gym:{name:'חדר כושר',where:'חדר כושר',min:40,short:15,
+    steps:[T('חימום',300,'הליכון או אופניים, קצב נוח'),S('לחיצת רגליים',3,10,'גב צמוד למשענת, לא לנעול ברכיים למעלה'),S('פולי עליון',3,10,'למשוך את המוט לחזה העליון'),S('לחיצת חזה במכונה',3,10,'לדחוף לאט ולחזור בשליטה'),S('חתירה בכבל',3,10,'למשוך לכיוון הבטן, כתפיים למטה'),S('היפ תראסט',3,10,'לדחוף מהעקבים ולכווץ למעלה'),S('פלאנק',2,'30 שנ׳','גוף בקו ישר',false)],
+    shortSteps:[T('חימום',120,'הליכון או אופניים'),S('לחיצת רגליים',2,10,'לא לנעול ברכיים'),S('פולי עליון',2,10,'לחזה העליון'),S('חתירה בכבל',2,10,'למשוך לבטן')]},
+  stretch:{name:'מתיחות וניידות',where:'בבית',min:12,short:6,
+    steps:[T('חתול-פרה',60,'על שש, לקמר וליישר את הגב לאט'),T('כריעה עמוקה',60,'לשבת נמוך ככל שנוח, להחזיק'),T('ירך קדמית, ימין',45,'כריעת אביר, לדחוף את האגן קדימה'),T('ירך קדמית, שמאל',45,'אותו דבר בצד השני'),T('מתיחה אחורית',60,'רגליים ישרות, לרדת לכיוון האצבעות'),T('פתיחת חזה',60,'ידיים על משקוף, להישען קדימה'),T('נשימות',90,'שכיבה על הגב, נשימות איטיות')],
+    shortSteps:[T('חתול-פרה',60,'לקמר וליישר לאט'),T('כריעה עמוקה',60,'להחזיק'),T('מתיחה אחורית',60,'לכיוון האצבעות'),T('נשימות',60,'נשימות איטיות')]},
+};
+const ROTATION=['homeA','walk','homeB','walkInt','circuit','longWalk','stretch'];
+const DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const DL=['א','ב','ג','ד','ה','ו','ש'];
+const OTHER=['הליכה','אימון בבית','חדר כושר','יוגה / פילאטיס','ריקוד','שחייה','אופניים','ספורט אחר'];
+
+// ---------- exercise figures (original stick-figure drawings, two poses each, animated between them) ----------
+// pose = [hx,hy, nx,ny, px,py, k1x,k1y, f1x,f1y, k2x,k2y, f2x,f2y, e1x,e1y, w1x,w1y, e2x,e2y, w2x,w2y]  (1 = near limb, 2 = far limb)
+const STAND=[50,13,50,22,50,50,51,70,51,91,49,70,49,91,51,36,52,49,49,36,48,49];
+const RDLB=[75,33,68,38,42,50,47,70,49,91,45,70,47,91,68,50,68,62,66,50,66,62];
+const LYING=[17,86,25,88,52,88];
+function mod(base,ch){const a=base.slice();for(const k in ch){const i={h:0,n:2,p:4,k1:6,f1:8,k2:10,f2:12,e1:14,w1:16,e2:18,w2:20}[k];a[i]=ch[k][0];a[i+1]=ch[k][1]}return a}
+const FIG={
+  squat:{a:mod(STAND,{e1:[57,32],w1:[56,25],e2:[56,33],w2:[55,25],k1:[52,70],f1:[52,91],k2:[48,70],f2:[48,91]}),b:[57,36,53,44,40,66,58,68,54,91,56,68,52,91,60,54,60,47,59,55,59,47],props:['db1']},
+  deepSquat:{a:[57,38,53,46,40,67,58,68,54,91,56,68,52,91,62,54,58,48,60,55,57,48],b:[57,36,53,44,40,65,58,67,54,91,56,67,52,91,62,52,58,46,60,53,57,46]},
+  rdl:{a:STAND,b:RDLB,props:['db1','db2']},
+  row:{a:[72,45,64,48,38,52,40,72,40,91,34,72,30,91,64,60,64,72,66,57,68,65],b:[72,45,64,48,38,52,40,72,40,91,34,72,30,91,54,42,56,54,66,57,68,65],props:['db1'],rects:[[56,66,30,4]]},
+  row2:{a:RDLB,b:mod(RDLB,{e1:[60,36],w1:[64,50],e2:[58,36],w2:[62,50]}),props:['db1','db2']},
+  floorPress:{a:[17,86,25,88,52,88,64,74,74,91,62,74,72,91,31,91,32,79,29,91,30,79],b:[17,86,25,88,52,88,64,74,74,91,62,74,72,91,28,77,27,64,26,77,25,64],props:['db1','db2']},
+  plank:{a:[80,70,72,72,44,78,26,84,8,90,26,85,8,90,72,89,82,90,70,89,80,90],b:[80,69,72,71,44,76,26,83,8,90,26,84,8,90,72,89,82,90,70,89,80,90]},
+  lunge:{a:STAND,b:[50,26,50,35,48,62,66,68,66,91,42,86,26,91,50,49,50,61,50,49,50,61],props:['db1','db2']},
+  press:{a:mod(STAND,{e1:[56,34],w1:[54,22],e2:[54,35],w2:[52,22]}),b:mod(STAND,{e1:[52,8],w1:[53,-5],e2:[50,8],w2:[51,-5]}),props:['db1','db2']},
+  bridge:{a:[17,86,25,88,52,88,66,72,74,91,64,72,72,91,36,88,48,86,34,88,46,86],b:[17,86,25,88,50,70,66,68,74,91,64,68,72,91,36,82,47,68,34,82,45,68],props:['dbp']},
+  fly:{a:RDLB,b:mod(RDLB,{e1:[68,28],w1:[72,20],e2:[64,28],w2:[67,20]}),props:['db1','db2']},
+  curl:{a:STAND,b:mod(STAND,{e1:[52,36],w1:[62,28],e2:[50,36],w2:[60,28]}),props:['db1','db2']},
+  deadbug:{a:[...LYING,54,72,68,72,52,72,66,72,26,76,26,64,24,76,24,64],b:[...LYING,68,86,86,88,52,72,66,72,26,76,26,64,13,88,2,88]},
+  legPress:{a:[22,44,28,52,42,74,56,54,70,62,54,55,68,63,40,62,50,66,38,63,48,67],b:[22,44,28,52,42,74,61,66,80,58,59,67,78,59,40,62,50,66,38,63,48,67],props:['plate'],lines:[[20,40,38,78],[38,78,58,78]]},
+  pulldown:{a:[50,32,50,41,50,70,68,70,68,91,66,70,66,91,52,27,54,13,50,27,52,13],b:[50,32,50,41,50,70,68,70,68,91,66,70,66,91,56,56,56,42,54,56,54,42],props:['bar'],lines:[[40,72,64,72]]},
+  machinePress:{a:[50,32,50,41,50,70,68,70,68,91,66,70,66,91,56,54,64,44,54,54,62,44],b:[50,32,50,41,50,70,68,70,68,91,66,70,66,91,64,44,78,42,62,44,76,42],props:['grip'],lines:[[44,36,44,72],[44,72,64,72]]},
+  cableRow:{a:[44,36,42,45,36,74,56,66,72,74,54,67,70,75,56,52,72,54,54,52,70,54],b:[40,37,40,46,36,74,56,66,72,74,54,67,70,75,30,56,44,56,28,56,42,56],props:['cable']},
+  hipThrust:{a:[18,68,26,74,44,88,62,74,70,91,60,74,68,91,34,80,44,84,32,80,42,84],b:[18,68,26,74,46,70,64,70,70,91,62,70,68,91,34,74,44,68,32,74,42,68],props:['dbp'],rects:[[4,74,28,5]]},
+  walk:{a:[52,13,51,22,50,50,56,70,62,91,45,70,40,91,46,35,44,47,56,35,60,46],b:[52,13,51,22,50,50,45,70,40,91,56,70,62,91,56,35,60,46,46,35,44,47]},
+  march:{a:mod(STAND,{k1:[60,58],f1:[58,78],e2:[56,34],w2:[60,44],e1:[45,36],w1:[42,47]}),b:mod(STAND,{k2:[60,58],f2:[58,78],e1:[56,34],w1:[60,44],e2:[45,36],w2:[42,47]})},
+  rest:{a:mod(STAND,{e1:[43,38],w1:[49,48],e2:[41,38],w2:[47,48]}),b:mod(STAND,{h:[50,12],n:[50,21],e1:[43,37],w1:[49,48],e2:[41,37],w2:[47,48]})},
+  breathe:{a:[...LYING,70,88,88,90,68,88,86,90,32,90,44,90,30,90,42,90],b:[17,85,25,86,52,88,70,88,88,90,68,88,86,90,32,89,44,90,30,89,42,90]},
+  catcow:{a:[78,58,70,66,40,68,40,90,22,90,38,90,20,90,70,78,70,90,68,78,68,90],b:[76,76,70,62,40,62,40,90,22,90,38,90,20,90,70,76,70,90,68,76,68,90]},
+  quad:{a:[50,29,50,38,46,64,64,66,64,91,40,90,24,91,54,52,62,64,52,52,60,64],b:[52,31,52,40,50,67,66,68,64,91,40,90,24,91,56,54,64,66,54,54,62,66]},
+  fold:{a:[71,32,64,34,48,50,49,70,50,91,47,70,48,91,64,46,64,58,62,46,62,58],b:[60,80,58,72,48,50,49,70,50,91,47,70,48,91,56,82,56,90,54,82,54,90]},
+  door:{a:mod(STAND,{e1:[42,18],w1:[38,8]}),b:[59,15,56,24,52,50,52,70,51,91,50,70,49,91,44,20,38,8,54,38,54,50],lines:[[36,-6,36,92]]},
+};
+const FIGMAP={'גובלט סקוואט':'squat','סקוואט':'squat','כריעה עמוקה':'deepSquat','דדליפט רומני':'rdl','חתירה במשקולת':'row','חתירה בשתי ידיים':'row2','לחיצת חזה על הרצפה':'floorPress','פלאנק':'plank','לאנג׳ים לאחור':'lunge','לחיצת כתפיים':'press','גשר עכוז עם משקולת':'bridge','פרפר הפוך':'fly','כפיפת מרפקים':'curl','דד באג':'deadbug','לחיצת רגליים':'legPress','פולי עליון':'pulldown','לחיצת חזה במכונה':'machinePress','חתירה בכבל':'cableRow','היפ תראסט':'hipThrust','חימום':'march','מנוחה':'rest','נשימות':'breathe','חתול-פרה':'catcow','ירך קדמית, ימין':'quad','ירך קדמית, שמאל':'quad','מתיחה אחורית':'fold','פתיחת חזה':'door'};
+function figFor(name){if(FIGMAP[name])return FIG[FIGMAP[name]];if(name.includes('הליכה'))return FIG.walk;return null}
+function dbAt(x,y,vert){return vert?`<g><rect x="${x-1.6}" y="${y-5}" width="3.2" height="10" rx="1" fill="var(--prop)" stroke="var(--ink)" stroke-width=".8"/></g>`:`<g><line x1="${x-5}" y1="${y}" x2="${x+5}" y2="${y}" stroke="var(--ink)" stroke-width="1.6"/><rect x="${x-7}" y="${y-3.5}" width="3.4" height="7" rx="1" fill="var(--prop)" stroke="var(--ink)" stroke-width=".8"/><rect x="${x+3.6}" y="${y-3.5}" width="3.4" height="7" rx="1" fill="var(--prop)" stroke="var(--ink)" stroke-width=".8"/></g>`}
+function poseSVG(f,P){
+  const g=i=>[P[i],P[i+1]];const [h,n,p,k1,f1,k2,f2,e1,w1,e2,w2]=[0,2,4,6,8,10,12,14,16,18,20].map(g);
+  const L=(a,b,o)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--ink)" stroke-width="3.4" stroke-linecap="round" opacity="${o||1}"/>`;
+  const pl=(pts,o)=>`<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity="${o||1}"/>`;
+  let s=`<line x1="0" y1="93.5" x2="100" y2="93.5" stroke="var(--line)" stroke-width="1.5"/>`;
+  for(const r of f.rects||[])s+=`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="1.5" fill="var(--sunk)" stroke="var(--muted)" stroke-width="1"/>`;
+  for(const l of f.lines||[])s+=`<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}" stroke="var(--muted)" stroke-width="2.4" stroke-linecap="round"/>`;
+  s+=pl([n,e2,w2],.4)+pl([p,k2,f2],.4)+L(n,p)+pl([p,k1,f1])+pl([n,e1,w1])+`<circle cx="${h[0]}" cy="${h[1]}" r="6.2" fill="var(--ink)"/>`;
+  for(const pr of f.props||[]){
+    if(pr==='db1')s+=dbAt(w1[0],w1[1]);if(pr==='db2')s+=dbAt(w2[0],w2[1]);
+    if(pr==='dbp')s+=dbAt(p[0],p[1]-5);
+    if(pr==='bar')s+=`<line x1="${w1[0]}" y1="-8" x2="${w1[0]}" y2="${w1[1]}" stroke="var(--muted)" stroke-width="1"/><line x1="${w1[0]-16}" y1="${w1[1]}" x2="${w1[0]+16}" y2="${w1[1]}" stroke="var(--prop)" stroke-width="3" stroke-linecap="round"/>`;
+    if(pr==='plate')s+=`<line x1="${f1[0]+4}" y1="${f1[1]-15}" x2="${f1[0]+4}" y2="${f1[1]+13}" stroke="var(--prop)" stroke-width="3.4" stroke-linecap="round"/>`;
+    if(pr==='grip')s+=`<circle cx="${w1[0]+1}" cy="${w1[1]}" r="2.6" fill="var(--prop)" stroke="var(--ink)" stroke-width=".8"/>`;
+    if(pr==='cable')s+=`<line x1="${w1[0]}" y1="${w1[1]}" x2="100" y2="${w1[1]+6}" stroke="var(--muted)" stroke-width="1"/><circle cx="${w1[0]}" cy="${w1[1]}" r="2.6" fill="var(--prop)" stroke="var(--ink)" stroke-width=".8"/>`;
+  }
+  return s;
+}
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let figRaf=null;
+function stopFig(){if(figRaf){cancelAnimationFrame(figRaf);figRaf=null}}
+function startFig(f){stopFig();const el=document.getElementById('fig');if(!el||!f)return;
+  if(reduceMotion){el.innerHTML=poseSVG(f,f.b);return}
+  const t0=performance.now();const loop=now=>{const t=(1-Math.cos(((now-t0)/3200)*2*Math.PI))/2;const P=f.a.map((v,i)=>v+(f.b[i]-v)*t);el.innerHTML=poseSVG(f,P);figRaf=requestAnimationFrame(loop)};figRaf=requestAnimationFrame(loop)}
+
+// ---------- state ----------
+const ST={db:null,user:null,me:null,who:null,view:'home',logs:[],routines:{},people:[],cheers:[],profiles:{},loaded:{logs:0,routines:0,people:0},err:'',readOnly:false,run:null,confirm:null,peopleWritten:false,flash:null,sound:true};
+try{ST.sound=localStorage.getItem('sound')!=='off'}catch(e){}
+let sheet=null,tick=null,audio=null,wake=null;
+
+// ---------- utils ----------
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function parseD(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+function addDays(s,n){const d=parseD(s);d.setDate(d.getDate()+n);return iso(d)}
+function today(){return iso(new Date())}
+function weekStart(s){const d=parseD(s);d.setDate(d.getDate()-d.getDay());return iso(d)}
+function dm(s){const d=parseD(s);return d.getDate()+'.'+(d.getMonth()+1)}
+function mmss(sec){sec=Math.max(0,Math.ceil(sec));const m=Math.floor(sec/60),s=sec%60;return m+':'+String(s).padStart(2,'0')}
+function num(v){const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:0}
+function fmtKg(n){return (Math.round(n*10)/10).toLocaleString('he-IL')}
+function name(id){const p=ST.profiles[id];if(p&&p.name)return p.name.split(' ')[0];return id===ST.me?'אני':'שותף'}
+function av(id){const p=ST.profiles[id];return p?`<img src="${esc(p.avatarUrl)}" alt="">`:''}
+function routineOf(id){const r=ST.routines[id];return r&&r.days&&Object.keys(r.days).length?r.days:null}
+function targetOf(id){const r=routineOf(id);const n=r?Object.keys(r).length:0;return n||3}
+function logsOf(id){return ST.logs.filter(l=>l.who===id)}
+function byNewest(a,b){return (b.date+String(b.createdAt||0).padStart(15,'0')).localeCompare(a.date+String(a.createdAt||0).padStart(15,'0'))}
+function doneOn(id,d){return logsOf(id).filter(l=>l.date===d)}
+function weekDone(id,ws,L){const we=addDays(ws,6);return new Set((L||logsOf(id)).filter(l=>l.date>=ws&&l.date<=we).map(l=>l.date)).size}
+function streak(id){const t=targetOf(id);let ws=weekStart(today());let n=0;if(weekDone(id,ws)>=t)n++;ws=addDays(ws,-7);while(weekDone(id,ws)>=t){n++;ws=addDays(ws,-7)}return n}
+function stepsOf(wid,short){const w=LIB[wid];return w?(short?w.shortSteps:w.steps):[]}
+function stepLine(wid,P){const w=LIB[wid];const names=[];for(const s of (P?applySwaps(w.steps,P):w.steps))if(!names.includes(s.name)&&!['חימום','מנוחה','קל','מהר','הליכה רגילה'].includes(s.name))names.push(s.name);return names.length>1?names.slice(0,5).join(' · '):(w.steps.find(x=>x.name===names[0])||w.steps[0]).cue}
+function maxKg(L,ex){let m=0;for(const l of L)if(l.weights&&num(l.weights[ex])>m)m=num(l.weights[ex]);return m}
+function lastKg(id,ex){const L=logsOf(id).filter(l=>l.weights&&num(l.weights[ex])).sort(byNewest);return L.length?{kg:num(L[0].weights[ex]),feel:L[0].feel}:null}
+function suggestKg(last){if(!last)return null;if(last.feel===3)return last.kg;return last.kg+(last.kg>=20?2.5:1)}
+
+// ---------- achievements (derived from the log, nothing stored) ----------
+function achievements(id,L){
+  L=(L||logsOf(id)).slice().sort((a,b)=>byNewest(b,a));const total=L.length;const t=targetOf(id);
+  const weeks={};for(const l of L){const w=weekStart(l.date);(weeks[w]=weeks[w]||new Set()).add(l.date)}
+  let best=0,run=0;if(L.length){let ws=weekStart(L[0].date);const end=weekStart(today());while(ws<=end){if((weeks[ws]?.size||0)>=t){run++;best=Math.max(best,run)}else if(ws!==end)run=0;ws=addDays(ws,7)}}
+  let pr=false;const seen={};for(const l of L)for(const ex in (l.weights||{})){const v=num(l.weights[ex]);if(seen[ex]&&v>seen[ex])pr=true;seen[ex]=Math.max(seen[ex]||0,v)}
+  const A=[];
+  A.push({id:'first',t:'אימון ראשון',ok:total>=1});
+  A.push({id:'fullweek',t:'שבוע מלא ראשון',ok:best>=1});
+  A.push({id:'pr',t:'שיא אישי ראשון',ok:pr});
+  for(const n of [5,10,25,50,100])A.push({id:'w'+n,t:n+' אימונים',ok:total>=n,left:n-total});
+  for(const n of [2,4,8,12])A.push({id:'s'+n,t:n+' שבועות ברצף',ok:best>=n});
+  if(ids().length>1)A.push({id:'couple',t:'שבוע זוגי ראשון',ok:coupleCount(L.filter(l=>!ST.logs.includes(l)))>=1});
+  return A;
+}
+
+// ---------- boot ----------
+function start(data){
+  if(data&&data.run){ST.run=data.run;ST.view='run'}
+  window.claude?.hot?.snapshot?.(()=>({run:ST.view==='run'?ST.run:null}));
+  setTimeout(()=>{if(!ST.db&&!ST.err){ST.err='לא מצליחים להתחבר כרגע. כדאי לבדוק את החיבור ולפתוח שוב.';render()}},10000);
+  connect();render();
+}
+async function connect(){
+  const [db,user,dl]=await Promise.all([window.claude.use('db'),window.claude.use('user'),window.claude.use('downloads')]);
+  ST.user=user;ST.dl=dl;if(dl&&ST.view==='home')render();
+  if(!db){ST.err='אין חיבור למאגר הנתונים.';return render()}
+  ST.db=db;ST.me=user?await user.id():null;ST.who=ST.who||ST.me;
+  if(user&&(await user.can('data.write'))===false)ST.readOnly=true;
+  const timer=setTimeout(()=>{if(!loaded()){ST.err='הנתונים עדיין לא הגיעו, ייתכן שמה שמוצג לא מעודכן.';render()}},10000);
+  const onErr=()=>{clearTimeout(timer);ST.err='החיבור נותק. פתיחה מחדש של העמוד תחבר שוב.';render()};
+  const fin=k=>{ST.loaded[k]=1;if(loaded()){clearTimeout(timer);if(ST.err.startsWith('הנתונים'))ST.err=''}};
+  db.collection('logs').onSnapshot(s=>{ST.logs=s.docs.map(d=>Object.assign({id:d.id},d.data()));if(!s.metadata.fromCache)fin('logs');changed()},onErr);
+  db.collection('routines').onSnapshot(s=>{const r={};for(const d of s.docs)r[d.id]=d.data();ST.routines=r;if(!s.metadata.fromCache)fin('routines');changed()},onErr);
+  db.collection('cheers').onSnapshot(s=>{ST.cheers=s.docs.map(d=>Object.assign({id:d.id},d.data()));changed()},()=>{});
+  db.doc('meta/people').onSnapshot(s=>{const d=s.exists?s.data():{};ST.people=Array.isArray(d.ids)?d.ids.slice():[];if(!s.metadata.fromCache){fin('people');registerMe()}changed()},onErr);
+}
+function loaded(){return ST.loaded.logs&&ST.loaded.routines&&ST.loaded.people}
+async function registerMe(){if(ST.peopleWritten||!ST.me||ST.readOnly||ST.people.includes(ST.me))return;ST.peopleWritten=true;try{await ST.db.doc('meta/people').set({ids:[...ST.people,ST.me]})}catch(e){if(e&&(e.code==='invalid_argument'||e.code==='permission-denied'))ST.readOnly=true}}
+function ids(){const s=new Set(ST.people);if(ST.me)s.add(ST.me);for(const l of ST.logs)if(l.who)s.add(l.who);for(const k in ST.routines)s.add(k);return [...s]}
+let lastKey='';
+async function changed(){const all=ids();const k=all.join(',');if(ST.user&&k!==lastKey){lastKey=k;try{ST.profiles=await ST.user.profiles(all)}catch(e){}}if(ST.view!=='run')render()}
+async function write(fn){try{await fn();return true}catch(e){ST.err=e&&(e.code==='quota_exceeded'||e.code==='resource-exhausted')?'המאגר מלא. כדאי למחוק אימונים ישנים.':e&&(e.code==='invalid_argument'||e.code==='permission-denied')?'השמירה נדחתה: לחשבון הזה אין הרשאה.':'השמירה נכשלה, אפשר לנסות שוב.';render();return false}}
+function flash(title,sub,big){ST.flash={title,sub:sub||'',big:!!big};if(big)confetti();setTimeout(()=>{ST.flash=null;if(ST.view==='home')render()},big?9000:6000)}
+
+// ---------- sounds ----------
+
+// ---------- confetti ----------
+function confetti(){
+  if(reduceMotion)return;const c=document.createElement('canvas');c.className='confetti';document.body.appendChild(c);
+  const dpr=devicePixelRatio||1;c.width=innerWidth*dpr;c.height=innerHeight*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);
+  const cs=getComputedStyle(document.documentElement);const cols=['--glow','--accent','--good','--c1','--c2'].map(v=>cs.getPropertyValue(v).trim()).filter(Boolean);
+  const P=Array.from({length:110},()=>({x:innerWidth/2+(Math.random()-.5)*80,y:innerHeight*.35,vx:(Math.random()-.5)*9,vy:-Math.random()*10-4,r:Math.random()*6.28,vr:(Math.random()-.5)*.3,w:5+Math.random()*5,h:8+Math.random()*6,c:cols[Math.floor(Math.random()*cols.length)]}));
+  const t0=performance.now();const loop=now=>{const t=now-t0;x.clearRect(0,0,innerWidth,innerHeight);for(const p of P){p.vy+=.28;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.globalAlpha=Math.max(0,1-t/2200);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()}if(t<2200)requestAnimationFrame(loop);else c.remove()};requestAnimationFrame(loop);
+}
+
+// ---------- the cats: Mika (calico) and Elphie (tabby) ----------
+const CAT={
+  mika:{name:'מיקה',base:'#FFFFFF',tail:'#F0974A',eye:'#C9C24A',earL:'#2D2420',earR:'#F0974A'},
+  elphie:{name:'אלפי',base:'#9A8468',tail:'#9A8468',eye:'#A9B24C',earL:'#9A8468',earR:'#9A8468',stripe:'#4A3D30',light:'#EADCC6'}
+};
+const OL='#3A2A20',PINK='#F4A6B8',NOSE='#EE8199';
+let catN=0;
+function catHead(who,eyes,mouth){
+  const c=CAT[who],id='ch'+(++catN);
+  const head='<ellipse cx="60" cy="52" rx="32" ry="27"/>';
+  let s=`<path d="M32 42 L29 13 L53 30 Z" fill="${c.earL}" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/><path d="M88 42 L91 13 L67 30 Z" fill="${c.earR}" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  s+=`<path d="M35 36 L33.5 21 L46 31 Z" fill="${PINK}"/><path d="M85 36 L86.5 21 L74 31 Z" fill="${PINK}"/>`;
+  s+=`<clipPath id="${id}">${head}</clipPath><ellipse cx="60" cy="52" rx="32" ry="27" fill="${c.base}"/><g clip-path="url(#${id})">`;
+  if(who==='mika')s+=`<ellipse cx="37" cy="40" rx="19" ry="19" fill="#2D2420"/><ellipse cx="83" cy="40" rx="19" ry="18" fill="#F0974A"/><ellipse cx="88" cy="58" rx="9" ry="8" fill="#F0974A"/>`;
+  else s+=`<ellipse cx="60" cy="68" rx="15" ry="11" fill="${c.light}"/><ellipse cx="47" cy="52" rx="9" ry="8" fill="${c.light}" opacity=".55"/><ellipse cx="73" cy="52" rx="9" ry="8" fill="${c.light}" opacity=".55"/>
+    <g stroke="${c.stripe}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M49 38 L53 29 L60 35 L67 29 L71 38"/><path d="M60 26 L60 31"/><path d="M53 25 L54 29"/><path d="M67 25 L66 29"/><path d="M29 50 L39 52"/><path d="M30 57 L39 57"/><path d="M91 50 L81 52"/><path d="M90 57 L81 57"/></g>`;
+  s+=`</g><ellipse cx="60" cy="52" rx="32" ry="27" fill="none" stroke="${OL}" stroke-width="2.5"/>`;
+  if(eyes==='happy')s+=`<g stroke="${OL}" stroke-width="2.6" fill="none" stroke-linecap="round"><path d="M41 54 Q47 46 53 54"/><path d="M67 54 Q73 46 79 54"/></g>`;
+  else if(eyes==='closed')s+=`<g stroke="${who==='mika'?'#F7EBDD':OL}" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M41 52 Q47 57 53 52"/></g><g stroke="${OL}" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M67 52 Q73 57 79 52"/></g>`;
+  else for(const x of [47,73])s+=`<ellipse cx="${x}" cy="52" rx="5.6" ry="6.6" fill="${c.eye}" stroke="${OL}" stroke-width="1.5"/><ellipse cx="${x}" cy="52.5" rx="2" ry="5" fill="#1E1A14"/><circle cx="${x+1.6}" cy="49.6" r="1.5" fill="#fff"/>`;
+  if(eyes==='happy')s+=`<ellipse cx="40" cy="63" rx="5" ry="3" fill="${PINK}" opacity=".7"/><ellipse cx="80" cy="63" rx="5" ry="3" fill="${PINK}" opacity=".7"/>`;
+  s+=`<path d="M56.5 61.5 L63.5 61.5 L60 65.5 Z" fill="${NOSE}" stroke="${OL}" stroke-width="1" stroke-linejoin="round"/>`;
+  s+=mouth==='open'?`<path d="M55.5 68 Q60 76 64.5 68 Z" fill="#D9536F" stroke="${OL}" stroke-width="1.3" stroke-linejoin="round"/><path d="M60 65.5 L60 68" stroke="${OL}" stroke-width="1.3"/>`
+    :`<path d="M60 65.5 Q60 69.5 56 69.5 M60 65.5 Q60 69.5 64 69.5" stroke="${OL}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
+  s+=`<g stroke="${OL}" stroke-width="1" opacity=".55" stroke-linecap="round"><path d="M44 64 L21 60"/><path d="M44 67 L21 69"/><path d="M76 64 L99 60"/><path d="M76 67 L99 69"/></g>`;
+  return s;
+}
+function catTail(c,d,who){let s=`<path d="${d}" fill="none" stroke="${OL}" stroke-width="12.5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c.tail}" stroke-width="8" stroke-linecap="round"/>`;
+  if(who==='elphie')s+=`<path d="${d}" fill="none" stroke="${c.stripe}" stroke-width="8" stroke-dasharray="4 6"/>`;
+  else s+=`<path d="${d}" fill="none" stroke="#2D2420" stroke-width="8" stroke-dasharray="5 14" stroke-dashoffset="-6"/>`;return s}
+// pose: sit | cheer | peek | sleep | face
+function cat(who,pose,cls,label,acc){
+  const c=CAT[who];let s='',vb='0 6 120 117';
+  if(pose==='face'){vb='22 8 76 74';s=catHead(who,'open')}
+  else if(pose==='peek'||pose==='peekHappy'){vb='14 6 92 82';const happy=pose==='peekHappy';
+    s=catHead(who,happy?'happy':'open',happy?'open':'')+[46,74].map(x=>`<ellipse cx="${x}" cy="80" rx="9" ry="6.5" fill="${c.base}" stroke="${OL}" stroke-width="2.5"/><path d="M${x-3} 77 L${x-3} 81 M${x+3} 77 L${x+3} 81" stroke="${OL}" stroke-width="1.2" opacity=".6"/>`).join('')}
+  else if(pose==='sleep'){vb='4 30 116 86';const id='cb'+(++catN);const shape='<ellipse cx="66" cy="84" rx="44" ry="25"/>';
+    s=`<ellipse cx="66" cy="84" rx="44" ry="25" fill="${c.base}"/><clipPath id="${id}">${shape}</clipPath><g clip-path="url(#${id})">`;
+    if(who==='mika')s+=`<ellipse cx="88" cy="70" rx="22" ry="15" fill="#F0974A"/><ellipse cx="64" cy="64" rx="15" ry="9" fill="#2D2420"/><ellipse cx="104" cy="88" rx="9" ry="10" fill="#2D2420"/>`;
+    else s+=`<g stroke="${c.stripe}" stroke-width="3.2" fill="none" stroke-linecap="round"><path d="M56 58 Q63 82 57 108"/><path d="M71 58 Q78 84 72 110"/><path d="M86 60 Q93 84 87 108"/><path d="M100 66 Q105 84 100 102"/></g>`;
+    s+=`</g><ellipse cx="66" cy="84" rx="44" ry="25" fill="none" stroke="${OL}" stroke-width="2.5"/>`;
+    s+=catTail(c,'M106 94 C100 112 56 114 34 104',who);
+    s+=`<g transform="translate(38 82) rotate(-10) scale(.62) translate(-60 -52)">${catHead(who,'closed')}</g>`;
+    s+=`<g class="zz" fill="var(--muted)" style="font:700 13px var(--f-body)"><text x="14" y="50">z</text><text x="22" y="40" style="font-size:10px">z</text></g>`}
+  else {const cheer=pose==='cheer';const eyes=cheer||pose==='sitHappy'?'happy':pose==='sitSleepy'?'closed':'open';
+    s=catTail(c,'M84 108 C108 108 114 84 101 70',who);
+    const id='cb'+(++catN);const shape='<path d="M33 116 C29 90 40 70 60 70 C80 70 91 90 87 116 Z"/>';
+    s+=`<path d="M33 116 C29 90 40 70 60 70 C80 70 91 90 87 116 Z" fill="${c.base}"/><clipPath id="${id}">${shape}</clipPath><g clip-path="url(#${id})">`;
+    if(who==='mika')s+=`<ellipse cx="88" cy="94" rx="13" ry="20" fill="#F0974A"/><ellipse cx="33" cy="104" rx="9" ry="12" fill="#2D2420"/>`;
+    else s+=`<ellipse cx="60" cy="96" rx="12" ry="18" fill="${c.light}"/><g stroke="${c.stripe}" stroke-width="3" fill="none" stroke-linecap="round"><path d="M34 88 Q42 92 44 100"/><path d="M33 100 Q40 102 42 110"/><path d="M86 88 Q78 92 76 100"/><path d="M87 100 Q80 102 78 110"/></g>`;
+    s+=`</g><path d="M33 116 C29 90 40 70 60 70 C80 70 91 90 87 116 Z" fill="none" stroke="${OL}" stroke-width="2.5"/>`;
+    s+=`<ellipse cx="50" cy="115" rx="8.5" ry="5.5" fill="${c.base}" stroke="${OL}" stroke-width="2.5"/>`;
+    if(cheer)s+=`<path d="M78 86 Q96 78 96 58" fill="none" stroke="${OL}" stroke-width="12.5" stroke-linecap="round"/><path d="M78 86 Q96 78 96 58" fill="none" stroke="${c.base}" stroke-width="8" stroke-linecap="round"/><circle cx="96" cy="56" r="6.5" fill="${c.base}" stroke="${OL}" stroke-width="2.5"/>
+      <g stroke="var(--prop)" stroke-width="2.4" stroke-linecap="round"><path d="M104 40 L108 34"/><path d="M110 50 L116 48"/><path d="M96 38 L96 32"/></g>`;
+    else s+=`<ellipse cx="70" cy="115" rx="8.5" ry="5.5" fill="${c.base}" stroke="${OL}" stroke-width="2.5"/>`;
+    s+=catHead(who,eyes,eyes==='happy'?'open':'');for(const a of acc||[])s+=ACCDRAW[a]||'';
+  }
+  return `<svg class="cat ${cls||''}" viewBox="${vb}" ${label?`role="img" aria-label="${label}"`:'aria-hidden="true"'}>${s}</svg>`;
+}
+function paw(cls){return `<svg class="paw ${cls||''}" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16" rx="6" ry="5"/><ellipse cx="5" cy="10" rx="2.4" ry="3"/><ellipse cx="9.5" cy="5.6" rx="2.4" ry="3"/><ellipse cx="14.5" cy="5.6" rx="2.4" ry="3"/><ellipse cx="19" cy="10" rx="2.4" ry="3"/></svg>`}
+
+// ---------- v6: progression, swaps, cat mood/treats/outfits, together, monthly, reminders, guide ----------
+const APP_URL='https://yamin-friedman.github.io/romi-fitness-app/';
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+// progression: every 6 full workouts that weren't "hard" = one level (max 3)
+const PROG=new Set(['homeA','homeB','circuit','gym','walk','longWalk']);const WALKY=new Set(['walk','longWalk']);
+function levelOf(P,wid,L){if(!PROG.has(wid))return 0;return Math.min(3,Math.floor((L||logsOf(P)).filter(l=>l.workout===wid&&!l.short&&l.feel!==3).length/6))}
+function levelLeft(P,wid){const n=logsOf(P).filter(l=>l.workout===wid&&!l.short&&l.feel!==3).length;return 6-n%6}
+function bump(reps,n){if(typeof reps==='number')return reps+n;const s=String(reps);return s.includes('שנ׳')?s.replace(/\d+/,m=>+m+n*5):s.replace(/\d+/,m=>+m+n)}
+function levelStep(s,lvl){if(!lvl)return s;s=Object.assign({},s);
+  if(s.t==='sets'){s.reps=bump(s.reps,lvl>=3?4:2);if(lvl>=2)s.sets=Math.min(4,s.sets+1)}
+  else if(s.t==='reps')s.reps=bump(s.reps,2*lvl);
+  else if(s.t==='time'&&s.sec>=600)s.sec+=180*lvl;
+  return s}
+const LEVEL_MSG=['','מעכשיו 2 חזרות יותר בכל סט','מעכשיו סט נוסף בכל תרגיל','עוד 2 חזרות. זו הרמה הכי גבוהה!'];
+const LEVEL_MSG_WALK=['','ההליכה המהירה מתארכת ב-3 דקות','ההליכה מתארכת בעוד 3 דקות','עוד 3 דקות. זו הרמה הכי גבוהה!'];
+// exercise swaps: [name, cue, figure]
+const ALTS={
+ 'גובלט סקוואט':[['ישיבה וקימה מכיסא','לשבת בעדינות על כיסא ולקום בלי ידיים, משקולת צמודה לחזה','squat'],['סקוואט סומו','רגליים רחבות, משקולת אחת בין הרגליים, לרדת עם גב ישר','squat']],
+ 'חתירה במשקולת':[['חתירה בשתי ידיים','גוף נטוי קדימה, למשוך את שתי המשקולות למותניים','row2']],
+ 'חתירה בשתי ידיים':[['חתירה במשקולת','יד וברך על כיסא, למשוך את המשקולת למותן','row']],
+ 'לחיצת חזה על הרצפה':[['שכיבות סמיכה על הקיר','ידיים על הקיר בגובה הכתפיים, להתקרב ולהתרחק לאט','door'],['שכיבות סמיכה על הברכיים','ברכיים על הרצפה, גוף ישר מהברכיים עד הראש','plank']],
+ 'דדליפט רומני':[['גשר עכוז עם משקולת','משקולת על האגן, לדחוף מהעקבים ולכווץ למעלה','bridge'],['סקוואט סומו','רגליים רחבות, משקולת אחת בין הרגליים','squat']],
+ 'פלאנק':[['פלאנק על הברכיים','ברכיים על הרצפה, גוף ישר מהברכיים עד הראש','plank'],['דד באג','על הגב, יד ורגל נגדיות נפתחות לאט','deadbug']],
+ 'לאנג׳ים לאחור':[['ספליט סקוואט נייח','רגל אחת קדימה ואחת אחורה, לרדת ולעלות במקום','lunge'],['עליות על מדרגה','לעלות על מדרגה יציבה דרך העקב, ולרדת לאט','lunge']],
+ 'לחיצת כתפיים':[['לחיצת כתפיים בישיבה','לשבת זקוף על כיסא, משקולות מהכתפיים למעלה','press'],['הרמות צד','ידיים לצדדים עד גובה הכתפיים, משקל קל','fly']],
+ 'גשר עכוז עם משקולת':[['גשר על רגל אחת','רגל אחת באוויר, לדחוף מהעקב של הרגל השנייה','bridge'],['דדליפט רומני','ירכיים אחורה, גב ישר','rdl']],
+ 'פרפר הפוך':[['חתירה בשתי ידיים','גוף נטוי קדימה, למשוך למותניים','row2'],['הרמות צד','ידיים לצדדים עד גובה הכתפיים, משקל קל','fly']],
+ 'כפיפת מרפקים':[['כפיפת פטיש','כפות הידיים פונות זו לזו, מרפקים צמודים לגוף','curl']],
+ 'דד באג':[['פלאנק','גוף בקו ישר, בטן אסופה','plank'],['פלאנק על הברכיים','ברכיים על הרצפה, גוף ישר','plank']],
+ 'לחיצת רגליים':[['גובלט סקוואט','משקולת אחת צמודה לחזה, לשבת אחורה עם גב ישר','squat']],
+ 'פולי עליון':[['חתירה בכבל','למשוך לכיוון הבטן, כתפיים למטה','cableRow']],
+ 'לחיצת חזה במכונה':[['שכיבות סמיכה על הברכיים','ברכיים על הרצפה, גוף ישר','plank']],
+ 'חתירה בכבל':[['פולי עליון','למשוך את המוט לחזה העליון','pulldown']],
+ 'היפ תראסט':[['גשר עכוז עם משקולת','משקולת על האגן, לדחוף מהעקבים','bridge']]
+};
+for(const k in ALTS)for(const a of ALTS[k])if(!FIGMAP[a[0]])FIGMAP[a[0]]=a[2];
+function altsFor(orig){return ALTS[orig]||[]}
+function swapsOf(P){const r=ST.routines[P];return (r&&r.swaps)||{}}
+function cueFor(orig,n){const a=altsFor(orig).find(x=>x[0]===n);return a?a[1]:null}
+function applySwaps(steps,P){const sw=swapsOf(P);return steps.map(s=>{if((s.t==='sets'||s.t==='reps')&&sw[s.name]){const c=cueFor(s.name,sw[s.name]);if(c)return Object.assign({},s,{orig:s.name,name:sw[s.name],cue:c})}return s})}
+function planSteps(wid,short,P){const lvl=levelOf(P,wid);return applySwaps(stepsOf(wid,short),P).map(s=>levelStep(s,lvl))}
+function saveSwap(P,orig,n){if(ST.readOnly)return;const sw=Object.assign({},swapsOf(P));if(n===orig)delete sw[orig];else sw[orig]=n;const cur=ST.routines[P]||{};
+  return write(()=>ST.db.collection('routines').doc(P).set(Object.assign({},cur,{days:cur.days||{},swaps:sw,updatedAt:Date.now()})))}
+// cats: mood, treats, outfits
+const ACCDRAW={
+ scarf:`<path d="M37 73 Q60 86 83 73 L84 80 Q60 93 36 80 Z" fill="#E0474C" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><path d="M64 84 L74 100 L62 97 Z" fill="#E0474C" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`,
+ band:`<path d="M31 41 Q60 22 89 41 L88 47 Q60 29 32 47 Z" fill="#4A6FD0" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><path d="M33 43.5 Q60 26 87 43.5" fill="none" stroke="#fff" stroke-width="1.6"/>`,
+ db:`<g transform="translate(12 108)"><line x1="0" y1="0" x2="16" y2="0" stroke="${OL}" stroke-width="2.5"/><rect x="-3" y="-6" width="6" height="12" rx="2" fill="#F27BA0" stroke="${OL}" stroke-width="2"/><rect x="13" y="-6" width="6" height="12" rx="2" fill="#F27BA0" stroke="${OL}" stroke-width="2"/></g>`,
+ bow:`<g transform="translate(80 25) rotate(20)"><path d="M0 0 L-9 -6 L-9 6 Z M0 0 L9 -6 L9 6 Z" fill="#F27BA0" stroke="${OL}" stroke-width="1.8" stroke-linejoin="round"/><circle r="2.8" fill="#F27BA0" stroke="${OL}" stroke-width="1.8"/></g>`,
+ medal:`<path d="M52 74 L60 90 L68 74" fill="none" stroke="#4A6FD0" stroke-width="5"/><circle cx="60" cy="94" r="7" fill="#F6C945" stroke="${OL}" stroke-width="2"/><path d="M60 90.5 L61.2 93 L64 93.3 L62 95.2 L62.5 98 L60 96.6 L57.5 98 L58 95.2 L56 93.3 L58.8 93 Z" fill="#fff" opacity=".85"/>`,
+ glasses:`<g fill="#2B1B12" stroke="${OL}" stroke-width="1.5"><rect x="38" y="46" width="18" height="12" rx="5"/><rect x="64" y="46" width="18" height="12" rx="5"/></g><path d="M56 50 Q60 47 64 50" fill="none" stroke="${OL}" stroke-width="2"/><path d="M41 49.5 L47 49.5 M67 49.5 L73 49.5" stroke="#fff" stroke-width="1.4" opacity=".6"/>`,
+ crown:`<path d="M45 30 L46 13 L53 21 L60 8 L67 21 L74 13 L75 30 Z" fill="#F6C945" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><circle cx="60" cy="24" r="2.4" fill="#E0474C"/>`,
+ hearts:`<g fill="#F27BA0" stroke="${OL}" stroke-width="1.4"><path d="M104 22 c-3 -4 -9 -1 -6 4 l6 6 l6 -6 c3 -5 -3 -8 -6 -4 Z"/><path d="M14 30 c-2 -3 -7 -1 -5 3 l5 5 l5 -5 c2 -4 -3 -6 -5 -3 Z"/></g>`
+};
+const ACC=[
+ {a:'first',cat:'mika',item:'scarf',t:'צעיף אדום למיקה'},
+ {a:'fullweek',cat:'elphie',item:'band',t:'סרט ספורט לאלפי'},
+ {a:'w5',cat:'elphie',item:'bow',t:'פפיון ורוד לאלפי'},
+ {a:'pr',cat:'mika',item:'db',t:'משקולת קטנה למיקה'},
+ {a:'s2',cat:'elphie',item:'glasses',t:'משקפי שמש לאלפי'},
+ {a:'w10',cat:'mika',item:'medal',t:'מדליה למיקה'},
+ {a:'couple',cat:'both',item:'hearts',t:'לבבות למיקה ולאלפי'},
+ {a:'s4',cat:'elphie',item:'medal',t:'מדליה לאלפי'},
+ {a:'w25',cat:'mika',item:'crown',t:'כתר למיקה'},
+ {a:'s8',cat:'elphie',item:'crown',t:'כתר לאלפי'}
+];
+const MOOD={
+ great:{line:'יעד השבוע הושג. חגיגה אצל מיקה ואלפי!',m:'sitHappy',e:'sitHappy'},
+ ok:{line:'הכול במסלול. יש מקום על הספה ליד מיקה ואלפי.',m:'sitHappy',e:'sit'},
+ fresh:{line:'שבוע חדש! מיקה ואלפי בעמדת זינוק.',m:'sit',e:'sit'},
+ behind:{line:'אצל מיקה ואלפי מחכה חטיף לאימון הבא.',m:'sit',e:'sitSleepy'}
+};
+function moodOf(P){const t=today(),ws=weekStart(t),dow=parseD(t).getDay(),R=routineOf(P),done=weekDone(P,ws);
+  if(done>=targetOf(P))return 'great';let due=0;if(R)for(let i=0;i<dow;i++)if(R[i])due++;
+  if(!done&&!due)return 'fresh';return done>=due?'ok':'behind'}
+function fish(){return `<svg class="fish" viewBox="0 0 28 16" aria-hidden="true"><path d="M2 8 Q10 0 19 4 L26 0 L25 8 L26 16 L19 12 Q10 16 2 8 Z" fill="var(--c2)" stroke="${OL}" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8" cy="7" r="1.4" fill="${OL}"/></svg>`}
+function outfits(P){const A=achievements(P);const ok=new Set(A.filter(a=>a.ok).map(a=>a.id));const avail=new Set(A.map(a=>a.id));
+  const list=ACC.filter(x=>avail.has(x.a));const acc={mika:[],elphie:[]};
+  for(const x of list)if(ok.has(x.a)){if(x.cat==='both'){acc.mika.push(x.item);acc.elphie.push(x.item)}else acc[x.cat].push(x.item)}
+  const nx=list.find(x=>!ok.has(x.a));return {acc,next:nx,nextA:nx&&A.find(a=>a.id===nx.a)}}
+function catsCard(P){const o=outfits(P);const mood=MOOD[moodOf(P)];const treats=logsOf(P).length;
+  return `<div class="card catscard"><h3>מיקה ואלפי</h3><div class="catrow"><button class="petcat" data-act="pet" aria-label="ללטף את מיקה">${cat('mika',mood.m,'',null,o.acc.mika)}</button><button class="petcat" data-act="pet" aria-label="ללטף את אלפי">${cat('elphie',mood.e,'',null,o.acc.elphie)}</button></div>
+  <div class="moodline">${esc(mood.line)}</div>
+  <div class="treats">${fish()}<span><b>${treats}</b> ${treats===1?'חטיף':'חטיפים'}</span><span class="muted">· כל אימון הוא חטיף לחתולים</span></div>
+  ${o.next?`<div class="nextprize">הפרס הבא: <b>${esc(o.next.t)}</b>, על ${esc(o.nextA.t)}${o.nextA.left>0?` (עוד ${o.nextA.left})`:''}</div>`:`<div class="nextprize">כל הפרסים נפתחו!</div>`}</div>`}
+// together
+function coupleCount(extra){const all=ids();if(all.length<2)return 0;const L=ST.logs.concat(extra||[]);if(!L.length)return 0;
+  const by={};for(const id of all)by[id]=L.filter(l=>l.who===id);let first=L.reduce((m,l)=>l.date<m?l.date:m,today());
+  let n=0;for(let ws=weekStart(first);ws<=weekStart(today());ws=addDays(ws,7))if(all.every(id=>weekDone(id,ws,by[id])>=targetOf(id)))n++;return n}
+function coupleWeek(ws){const all=ids();return all.length>1&&all.every(id=>weekDone(id,ws)>=targetOf(id))}
+// monthly summary
+function monthStats(P,y,m){const pre=y+'-'+String(m+1).padStart(2,'0');const all=logsOf(P);const L=all.filter(l=>l.date.startsWith(pre));
+  const minutes=L.reduce((a,l)=>a+(+l.minutes||0),0);
+  const walks=L.filter(l=>/^walk|^longWalk/.test(l.workout||'')||String(l.title||'').includes('הליכה')).length;
+  const best={};let prs=0;for(const l of all.slice().sort((a,b)=>byNewest(b,a))){let hit=false;for(const ex in (l.weights||{})){const v=num(l.weights[ex]);if(best[ex]&&v>best[ex])hit=true;best[ex]=Math.max(best[ex]||0,v)}if(hit&&l.date.startsWith(pre))prs++}
+  const together=L.filter(l=>l.with&&l.with.length).length;
+  let full=0;const seen=new Set();for(const l of L){const w=weekStart(l.date);if(!seen.has(w)){seen.add(w);if(weekDone(P,w)>=targetOf(P))full++}}
+  return {n:L.length,minutes,walks,prs,together,full}}
+function monthCard(P){const d=parseD(today());let y=d.getFullYear(),m=d.getMonth(),recap=false;
+  if(d.getDate()<=5){let pm=m-1,py=y;if(pm<0){pm=11;py--}if(monthStats(P,py,pm).n){y=py;m=pm;recap=true}}
+  const s=monthStats(P,y,m);if(!s.n)return '';
+  const tiles=[[s.n,'אימונים'],[s.minutes,'דקות'],[s.walks,'הליכות'],[s.full,'שבועות מלאים']];if(s.prs)tiles.push([s.prs,'שיאים']);if(s.together)tiles.push([s.together,'ביחד']);
+  return `<div class="card month${recap?' recap':''}"><div class="monthhead">${recap?cat('mika','cheer'):fish()}<div><h3>${recap?'הסיכום של '+MONTHS[m]:MONTHS[m]+' עד עכשיו'}</h3>${recap?'<div class="muted">חודש שלם של תנועה. כל הכבוד!</div>':''}</div></div><div class="tiles" style="grid-template-columns:repeat(${tiles.length===4?4:3},1fr)">${tiles.map(([v,l])=>`<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('')}</div></div>`}
+// calendar reminders (.ics)
+function icsEsc(s){return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\n/g,'\\n')}
+function icsFold(line){const enc=new TextEncoder();let out='',cur='',bytes=0;for(const ch of line){const b=enc.encode(ch).length;if(bytes+b>73){out+=cur+'\r\n ';cur='';bytes=1}cur+=ch;bytes+=b}return out+cur}
+function hashId(s){let h=5381;for(const c of String(s))h=((h*33)^c.charCodeAt(0))>>>0;return h.toString(36)}
+function buildICS(P,time,days){const [hh,mm]=time.split(':');const BY=['SU','MO','TU','WE','TH','FR','SA'];const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//romi-fitness//HE','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:האימונים של רומי'];
+  for(const k of Object.keys(days).map(Number).sort()){const w=LIB[days[k]];if(!w)continue;let d=today();while(parseD(d).getDay()!==k)d=addDays(d,1);
+    L.push('BEGIN:VEVENT',`UID:romi-${hashId(P)}-d${k}@romi-fitness`,`DTSTAMP:${stamp}`,`SEQUENCE:${Math.floor(Date.now()/60000)}`,`DTSTART:${d.replace(/-/g,'')}T${hh}${mm}00`,`DURATION:PT${w.min}M`,`RRULE:FREQ=WEEKLY;BYDAY=${BY[k]}`,
+      `SUMMARY:${icsEsc('🐾 '+w.name)}`,`DESCRIPTION:${icsEsc('תזכורת ממיקה ומאלפי. האימון של היום מחכה באפליקציה: '+APP_URL)}`,`URL:${APP_URL}`,'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0M',`DESCRIPTION:${icsEsc('זמן לאימון: '+w.name)}`,'END:VALARM','END:VEVENT')}
+  L.push('END:VCALENDAR');return L.map(icsFold).join('\r\n')+'\r\n'}
+function openReminder(){const P=ST.me;const R=routineOf(P);if(!R||!ST.dl)return;let time=ls('remindAt')||'18:00';let msg='';
+  const TIMES=['07:00','08:00','12:00','16:00','17:00','18:00','19:00','20:00'];
+  const body=()=>`<h2>תזכורות ביומן</h2><div class="muted">נוצר קובץ יומן עם אירוע חוזר בכל יום אימון, עם התראה. פותחים את הקובץ, והטלפון מוסיף אותו ליומן.</div>
+  <div class="remdays">${Object.keys(R).map(Number).sort().map(i=>`<div><b>${DAYS[i]}</b> · ${esc(LIB[R[i]]?.name||'')}</div>`).join('')}</div>
+  <div class="fld"><span class="lab">באיזו שעה</span><div class="seg">${TIMES.map(t=>`<button data-time="${t}" aria-pressed="${t===time}">${t}</button>`).join('')}</div></div>
+  <button class="btn primary" data-ics="1" style="padding:12px">להוריד קובץ יומן</button>${msg?`<div class="${msg.ok?'sent':'err'}">${esc(msg.t)}</div>`:''}
+  <div class="muted" style="font-size:13px">אם משנים את הימים, כדאי למחוק מהיומן את האירועים הישנים ולהוריד קובץ חדש.</div><button class="btn ghost" data-close="1">סגירה</button>`;
+  openSheet(body(),async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.close)return closeSheet();
+    if(b.dataset.time){time=b.dataset.time;ls('remindAt',time)}
+    else if(b.dataset.ics){try{await ST.dl.save({filename:'romi-workouts.ics',data:buildICS(P,time,R)});ls('icsDone','1');ST.remindHide=true;render();msg={ok:1,t:'הקובץ נשמר. עכשיו לפתוח אותו ולאשר הוספה ליומן.'}}
+      catch(er){const c=er&&er.code;msg=c==='declined'?'':{t:c==='host_unavailable'?'האפליקציה הזאת לא יכולה לשמור קבצים. אפשר לפתוח את העמוד בדפדפן ולהוריד משם.':c==='rate_limited'?'כבר פתוח חלון שמירה. רגע ולנסות שוב.':'אי אפשר לשמור קבצים כאן.'}}}
+    sheet.querySelector('.sheet').innerHTML=body()})}
+// first-run guide
+function miniWeek(){return `<div class="week" style="width:100%;max-width:300px">${DL.map((l,i)=>`<div class="wd"><span>${l}</span><span class="dot ${i===1||i===3?'done':i===5?'plan':''}">${i===1||i===3?paw():''}</span></div>`).join('')}</div>`}
+const GUIDE=[
+ {art:()=>`<div class="duo">${cat('mika','peek')}${cat('elphie','peek')}</div>`,h:'היי! אנחנו מיקה ואלפי',p:'האפליקציה הזאת עוזרת להתאמן באופן קבוע, בלי לחשוב יותר מדי. ככה זה עובד:'},
+ {art:miniWeek,h:'1. בוחרים ימים',p:'בכפתור "התוכנית" בוחרים באילו ימים מתאמנים. מספר הימים הוא היעד השבועי, ו-2–3 ימים זו התחלה מצוינת. אפשר גם להוסיף תזכורת ביומן של הטלפון.'},
+ {art:()=>`<div style="width:100%;max-width:280px;display:grid;gap:8px">${cat('mika','sit','gcat')}<span class="go" style="display:block">להתחיל</span></div>`,h:'2. לוחצים "להתחיל"',p:'ביום אימון, האימון כבר מחכה במסך הראשי. בוחרים כמה אנרגיה יש, והאפליקציה מלווה צעד אחרי צעד: טיימר, סטים, מנוחה ואיזה משקל לקחת. תרגיל לא נוח? אפשר להחליף אותו.'},
+ {art:()=>`<div class="duo">${cat('mika','sitHappy','',null,['scarf'])}${cat('elphie','sitHappy','',null,['band'])}</div>`,h:'3. כל תנועה נחשבת',p:'יוגה, ריקוד או הליכה עם חברה? רושמים ב"עשית משהו אחר". כל אימון הוא חטיף לחתולים, והישגים פותחים להם אביזרים. האימונים גם מתקדמים לאט עם הזמן.'},
+ {art:()=>`<div class="duo">${cat('mika','cheer')}${cat('elphie','cheer')}</div>`,h:'4. ביחד',p:'רואים את השבוע של השני ושולחים כיף. שבוע ששניכם מגיעים בו ליעד הוא שבוע זוגי. את המדריך הזה אפשר לפתוח שוב בכפתור ה-?.'}
+];
+function openGuide(i){ls('guide','1');ST.guideShown=true;
+  const body=()=>{const g=GUIDE[i];const last=i===GUIDE.length-1;return `<div class="guide"><div class="art">${g.art()}</div><h2>${esc(g.h)}</h2><p class="muted" style="margin:0;font-size:16px">${esc(g.p)}</p>
+    <div class="gdots" aria-label="שלב ${i+1} מתוך ${GUIDE.length}">${GUIDE.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
+    <div class="gnav">${i?`<button class="btn" data-g="prev">הקודם</button>`:`<button class="btn ghost" data-g="skip">דילוג</button>`}<button class="go" data-g="${last?'done':'next'}">${last?'בואו נתחיל':'הבא'}</button></div></div>`};
+  openSheet(body(),e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.g;
+    if(g==='next'){i++}else if(g==='prev'){i--}else if(g==='skip'||g==='done'){return closeSheet()}else return;
+    sheet.querySelector('.sheet').innerHTML=body()})}
+
+// ---------- notifications (Firebase Cloud Messaging, sent by the scheduled GitHub job) ----------
+ST.push=null; // saved settings for me
+async function loadPush(){try{ST.push=await window.__push.get()}catch(e){ST.push=null}if(ST.view==='home')render()}
+function pushOn(){return !!(ST.push&&ST.push.on&&window.__push&&window.__push.state()==='ready'&&window.Notification&&Notification.permission==='granted')}
+const PTIMES=(()=>{const a=[];for(let h=6;h<=21;h++)for(const m of ['00','30'])a.push(String(h).padStart(2,'0')+':'+m);return a})();
+function openNotify(){
+  const P=window.__push;let msg=null;let busy=false;
+  const body=()=>{
+    const st=P.state();let h=`<div class="guide"><div class="art">${cat('mika',pushOn()?'sitHappy':'peek')}</div><h2>התראות</h2>`;
+    if(st==='ios-install'){
+      h+=`<p class="muted" style="margin:0">באייפון התראות עובדות רק כשפותחים את האפליקציה מהאייקון במסך הבית.</p>
+      <ol class="steps"><li>בספארי, ללחוץ על כפתור השיתוף <b>⬆︎</b> בתחתית המסך</li><li>לבחור <b>״הוספה למסך הבית״</b></li><li>לפתוח את האפליקציה מהאייקון החדש, להתחבר, ולחזור לכאן</li></ol>`;
+    }else if(st==='unsupported'){
+      h+=`<p class="muted" style="margin:0">הדפדפן הזה לא תומך בהתראות. בכרום זה עובד, או שאפשר תזכורת ביומן.</p>`;
+    }else if(st==='denied'){
+      h+=`<p class="muted" style="margin:0">ההתראות חסומות לאתר הזה בהגדרות של הטלפון או הדפדפן. אחרי שמאפשרים שם, לחזור לכאן ולהפעיל.</p>`;
+    }else if(!pushOn()){
+      h+=`<p class="muted" style="margin:0">מיקה ואלפי ישלחו התראה בימי האימון, וגם כשמישהו מכם מסיים אימון או שולח כיף.</p><button class="go" data-pon="1" ${busy?'disabled':''}>${busy?'מפעילים…':'להפעיל התראות'}</button>`;
+    }else{
+      const s=ST.push;
+      h+=`<div class="nset"><label class="lbl">תזכורת בימי אימון, בשעה
+        <select data-ptime="1">${PTIMES.map(t=>`<option ${t===s.time?'selected':''}>${t}</option>`).join('')}</select></label>
+        <div class="seg" style="justify-content:center">
+          <button data-ptog="workout" aria-pressed="${!!s.workout}">ימי אימון</button>
+          <button data-ptog="partner" aria-pressed="${!!s.partner}">אימון של ${esc(partnerName())}</button>
+          <button data-ptog="cheers" aria-pressed="${!!s.cheers}">כיף שקיבלתי</button></div>
+        <div class="muted" style="font-size:14px">אם כבר התאמנת באותו יום, לא תגיע תזכורת. ההתראות יוצאות כל כמה דקות, אז לפעמים הן מאחרות קצת.</div></div>
+        <div style="display:flex;gap:8px;width:100%"><button class="btn" data-ptest="1" style="flex:1">התראת בדיקה</button><button class="btn ghost" data-poff="1">לכבות</button></div>`;
+    }
+    if(msg)h+=`<div class="${msg.ok?'okmsg':'err'}">${esc(msg.t)}</div>`;
+    if(P.canInstall())h+=`<button class="btn" data-pinst="1">להוסיף את האפליקציה למסך הבית</button>`;
+    if(st!=='ready'||!pushOn()){if(routineOf(ST.me))h+=`<button class="btn ghost" data-pics="1">במקום זה: תזכורת ביומן</button>`}
+    h+=`<button class="btn ghost" data-close="1">סגירה</button><button class="btn ghost sm" data-pout="1" style="opacity:.7">התנתקות מהחשבון</button></div>`;
+    return h;
+  };
+  const redraw=()=>{if(sheet)sheet.querySelector('.sheet').innerHTML=body()};
+  openSheet(body(),async e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.close)return closeSheet();
+    if(b.dataset.pics){closeSheet();return openReminder()}
+    if(b.dataset.pout)return P.signOut();
+    if(b.dataset.pinst){await P.install();return redraw()}
+    if(b.dataset.pon){busy=true;msg=null;redraw();
+      try{ST.push=await P.enable();msg={ok:1,t:'מעולה! ההתראות פועלות.'};ls('pushAsk','done');P.test('מיאו! 🐾','ככה ייראו התזכורות ממיקה ואלפי.').catch(()=>{})}
+      catch(err){const c=err&&err.code;msg={t:c==='denied'?'ההתראות נחסמו. אפשר לאפשר אותן בהגדרות של הטלפון.':c==='dismissed'?'לא אושר. אפשר לנסות שוב.':'משהו לא עבד בהפעלה. כדאי לנסות שוב בעוד רגע.'}}
+      busy=false;redraw();render();return}
+    if(b.dataset.ptog){const k=b.dataset.ptog;ST.push[k]=!ST.push[k];redraw();try{await P.save({[k]:ST.push[k]})}catch(err){msg={t:'השמירה נכשלה.'};redraw()}return}
+    if(b.dataset.ptest){const ok=await P.test('בדיקה ממיקה 🐾','אם רואים את זה, ההתראות עובדות.').catch(()=>false);msg=ok?{ok:1,t:'נשלחה. היא אמורה להופיע עכשיו.'}:{t:'לא הצלחנו להציג התראה.'};return redraw()}
+    if(b.dataset.poff){try{await P.disable();ST.push.on=false;msg={ok:1,t:'ההתראות כבויות.'}}catch(err){msg={t:'השמירה נכשלה.'}}redraw();render();return}
+  });
+  sheet.addEventListener('change',async e=>{const s=e.target.closest('[data-ptime]');if(!s)return;ST.push.time=s.value;try{await P.save({time:s.value})}catch(err){}});
+}
+function partnerName(){const o=ids().find(x=>x!==ST.me);return o?name(o):'השותף'}
+
+// ---------- render ----------
+const app=document.getElementById('app');
+function render(){
+  if(ST.view==='run')return renderRun();
+  stopFig();
+  if(!ST.db||!loaded()&&!ST.logs.length){app.innerHTML=`<div class="empty loading">${cat('elphie','sleep')}<span>${ST.err?esc(ST.err):'טוען… אלפי עוד מתמתחת.'}</span></div>`;return}
+  app.innerHTML=homeHTML();
+  if(!ST.guideShown&&!ls('guide')){ST.guideShown=true;setTimeout(()=>{if(!sheet&&ST.view==='home')openGuide(0)},500)}
+}
+function homeHTML(){
+  const P=ST.who||ST.me,t=today(),ws=weekStart(t),dow=parseD(t).getDay();
+  const R=routineOf(P);const all=ids();
+  let h=`<div class="top"><span class="title-cats">${cat('mika','face')}${cat('elphie','face')}</span><h1>האימונים של רומי</h1><span class="spacer"></span>${ST.readOnly?'':`<button class="iconbtn" data-act="plan">התוכנית</button>`}<button class="iconbtn q" data-act="notify" aria-label="התראות">${pushOn()?'🔔':'🔕'}</button><button class="iconbtn q" data-act="guide" aria-label="איך זה עובד">?</button></div>`;
+  if(all.length>1)h+=`<div class="people">${all.map(id=>`<button class="chip" data-act="who" data-id="${esc(id)}" aria-pressed="${id===P}">${av(id)}<span>${esc(name(id))}</span></button>`).join('')}</div>`;
+  if(ST.err)h+=`<div class="err">${esc(ST.err)}</div>`;
+  if(ST.readOnly)h+=`<div class="muted">יש לך הרשאת צפייה בלבד, אז אי אפשר לשמור.</div>`;
+  // high-fives received
+  if(P===ST.me){for(const c of ST.cheers.filter(c=>c.to===ST.me&&!c.seen).slice(0,2)){const l=ST.logs.find(x=>x.id===c.logId);
+    h+=`<div class="cheer"><span class="hand" aria-hidden="true">${paw()}</span><div style="flex:1"><b>כיף מ${esc(name(c.from))}!</b><div class="muted">${l?'על '+esc(l.title):'על האימון האחרון'}</div></div><button class="btn sm" data-act="thanks" data-id="${esc(c.id)}">תודה</button></div>`}}
+  // week strip
+  const done=weekDone(P,ws),target=targetOf(P);
+  h+=`<div class="week" aria-label="השבוע">`;
+  for(let i=0;i<7;i++){const d=addDays(ws,i);const isDone=doneOn(P,d).length>0;const planned=R&&R[i];const cls=isDone?'done':planned?('plan'+(d<t?' miss':'')):'';
+    h+=`<div class="wd${d===t?' today':''}"><span>${DL[i]}</span><span class="dot ${cls}" title="${DAYS[i]}${planned?' · '+esc(LIB[planned]?.name||''):''}">${isDone?paw():parseD(d).getDate()}</span></div>`}
+  h+=`</div>`;
+  const st=streak(P);
+  h+=`<div class="weekline"><span>השבוע: <b>${done}</b> מתוך <b>${target}</b>${done>=target?' · היעד השבועי הושג':''}</span>${st?`<span><b>${st}</b> ${st===1?'שבוע':'שבועות'} ברצף</span>`:''}</div>`;
+  if(ST.flash)h+=`<div class="card flash${ST.flash.big?' big':''}"><div class="flashrow">${cat(ST.flash.big?'mika':'elphie',ST.flash.big?'cheer':'peekHappy')}<div style="display:grid;gap:2px"><b>${esc(ST.flash.title)}</b>${ST.flash.sub?`<span class="muted">${esc(ST.flash.sub)}</span>`:''}</div></div></div>`;
+  h+=heroHTML(P,t,ws,dow,R,done,target);
+  if(!ST.readOnly)h+=`<div class="card"><div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><h3>עשית משהו אחר?</h3><div class="muted">יוגה, ריקוד, פילאטיס… גם זה נחשב.</div></div><button class="btn primary" data-act="other">לרשום</button></div></div>`;
+  if(P===ST.me&&ST.push&&routineOf(P)&&!ST.readOnly&&!pushOn()&&!ls('pushAsk')&&!ST.remindHide)h+=`<div class="card remind"><div class="flashrow">${cat('mika','peek')}<div style="display:grid;gap:2px"><h3>שמיקה תזכיר?</h3><div class="muted">התראה בטלפון בימי האימון, וגם על אימונים של ${esc(partnerName())}.</div></div></div><div style="display:flex;gap:8px"><button class="btn primary" data-act="notify" style="flex:1">להפעיל התראות</button><button class="btn ghost" data-act="remindno">לא עכשיו</button></div></div>`;
+  // partner(s) + high-five
+  const others=all.filter(id=>id!==P);
+  if(others.length){h+=`<div class="card"><h3>מה קורה אצל ${others.length>1?'האחרים':esc(name(others[0]))}</h3>`;
+    for(const o of others){const Ro=routineOf(o);let dots='';for(let i=0;i<7;i++){const d=addDays(ws,i);dots+=`<i class="${doneOn(o,d).length?'d':Ro&&Ro[i]?'p':''}"></i>`}
+      h+=`<div class="partner">${av(o)}<span style="flex:1">${esc(name(o))}: ${weekDone(o,ws)} מתוך ${targetOf(o)} השבוע</span><span class="mini">${dots}</span></div>`;
+      const last=logsOf(o).sort(byNewest)[0];
+      if(last&&last.date>=addDays(t,-3)&&P===ST.me&&!ST.readOnly){const sent=ST.cheers.some(c=>c.id===ST.me+'_'+last.id);
+        h+=`<div class="hfrow"><span class="muted" style="flex:1">${last.date===t?'היום':last.date===addDays(t,-1)?'אתמול':DAYS[parseD(last.date).getDay()]}: ${esc(last.title)}${last.minutes?' · '+last.minutes+' דק׳':''}</span>${sent?`<span class="sent">${paw()} נשלח כיף</span>`:`<button class="hf" data-act="cheer" data-log="${esc(last.id)}" data-to="${esc(o)}">${paw()} כיף!</button>`}</div>`}}
+    if(all.length>1){const cw=coupleWeek(ws),cc=coupleCount(),both=all.length===2?'שניכם':'כולם';
+      h+=`<div class="couple${cw?' on':''}">${cw?cat('mika','sitHappy','',null,['hearts'])+cat('elphie','sitHappy','',null,['hearts']):paw()}<div style="display:grid;gap:2px"><b>${cw?'שבוע זוגי!':'שבוע זוגי'}</b><span class="muted">${cw?both+' הגעתם ליעד השבוע.':'כש'+both+' מגיעים ליעד באותו שבוע, זה שבוע זוגי.'}${cc?` עד עכשיו: ${cc}.`:''}</span></div></div>`}
+    h+=`</div>`}
+  h+=catsCard(P);
+  // achievements
+  if(logsOf(P).length){h+=monthCard(P);const A=achievements(P);const got=A.filter(a=>a.ok);const next=A.find(a=>!a.ok);
+    h+=`<div class="card"><h3>הישגים</h3><div class="badges">${got.map(a=>`<span class="badge">★ ${esc(a.t)}</span>`).join('')}${next?`<span class="badge locked">הבא: ${esc(next.t)}${next.left>0?` (עוד ${next.left})`:''}</span>`:''}</div></div>`;
+    const wks=[];for(let i=7;i>=0;i--){const w=addDays(ws,-7*i);wks.push({w,n:weekDone(P,w)})}
+    h+=`<div class="card"><h3>8 השבועות האחרונים</h3><div class="weeks">${wks.map(x=>`<div class="wk"><span class="${x.n>=target?'met':x.n?'part':''}" title="שבוע ${dm(x.w)}: ${x.n} אימונים">${x.n||''}</span>${dm(x.w)}</div>`).join('')}</div><div class="muted">משבצת מלאה: היעד השבועי הושג (${target} אימונים).</div></div>`;
+    const recent=logsOf(P).sort(byNewest).slice(0,6);
+    h+=`<div class="card"><h3>אחרונים</h3><div class="hist">${recent.map(l=>{const del=ST.confirm==='del:'+l.id;const ch=ST.cheers.filter(c=>c.logId===l.id);return `<div class="hrow"><span class="d">${DAYS[parseD(l.date).getDay()]} ${dm(l.date)}</span><span class="t">${esc(l.title)}${l.minutes?` · ${l.minutes} דק׳`:''}${l.short?' · קצר':''}${l.with&&l.with.length?' · ביחד':''}${l.feel?' · '+['','קל','בסדר','קשה'][l.feel]:''}${ch.length?` · <span title="${esc(ch.map(c=>'כיף מ'+name(c.from)).join(', '))}">${paw()}</span>`:''}</span>${ST.readOnly?'':del?`<button class="btn sm danger" data-act="delok" data-id="${l.id}">למחוק?</button><button class="btn sm ghost" data-act="cancel">לא</button>`:`<button class="btn sm ghost" data-act="del" data-id="${l.id}">מחיקה</button>`}</div>`}).join('')}</div></div>`}
+  return h;
+}
+function heroHTML(P,t,ws,dow,R,done,target){
+  const me=P===ST.me;const who=me?'':esc(name(P))+' · ';
+  const gymBtn=`<button class="go alt" data-act="start" data-w="gym" style="border-color:transparent">היום בחדר כושר? לאימון חדר כושר</button>`;
+  if(!R)return `<section class="hero has-cat"><div class="peeks">${cat('mika','peek')}${cat('elphie','peek')}</div><span class="bubble" style="--bl:172px">מיאו!</span><div class="eyebrow">${who}מתחילים</div><h2>באילו ימים נוח להתאמן?</h2><div class="meta">בוחרים ימים פעם אחת, ובכל יום כזה האימון כבר יחכה כאן, מוכן להתחלה.</div><div class="row">${ST.readOnly?'':`<button class="go" data-act="plan">לבחור ימים</button>`}<button class="go alt" data-act="lib">או פשוט להתחיל אימון עכשיו</button></div></section>`;
+  const todays=doneOn(P,t);
+  if(todays.length)return `<section class="hero has-cat"><div class="peeks">${cat('mika','peekHappy')}</div><span class="bubble">מיקה גאה בך!</span><div class="eyebrow">${who}היום, ${DAYS[dow]}</div><h2>✓ ${esc(todays[0].title)}</h2><div class="meta">${done>=target?'היעד השבועי הושג. כל אימון נוסף הוא בונוס.':`עוד ${target-done} ${target-done===1?'אימון':'אימונים'} השבוע ליעד.`}</div><div class="row"><button class="go alt" data-act="lib">עוד אימון</button></div></section>`;
+  const wid=R[dow];
+  if(wid&&LIB[wid]){const w=LIB[wid];
+    return `<section class="hero has-cat"><div class="peeks">${cat('mika','peek')}</div><span class="bubble">מיקה כבר מחכה</span><div class="eyebrow">${who}האימון של היום · ${DAYS[dow]}</div><h2>${esc(w.name)}</h2><div class="meta">${w.min} דקות · ${esc(w.where)}${PROG.has(wid)?` · רמה ${levelOf(P,wid)+1}`:''}</div><div class="steps">${esc(stepLine(wid,P))}</div>
+    <div class="row"><button class="go" data-act="energy" data-w="${wid}">להתחיל</button>${wid!=='gym'?gymBtn:''}</div></section>`}
+  let missed=null;for(let i=0;i<dow;i++){const d=addDays(ws,i);if(R[i]&&!doneOn(P,d).length)missed={i,w:R[i]}}
+  if(missed&&done<target&&LIB[missed.w]){const w=LIB[missed.w];
+    return `<section class="hero has-cat"><div class="peeks">${cat('elphie','peek')}</div><span class="bubble">עוד אפשר!</span><div class="eyebrow">${who}היום יום מנוחה</div><h2>האימון של יום ${DAYS[missed.i]} עוד מחכה</h2><div class="meta">אפשר להשלים אותו היום: ${esc(w.name)}, ${w.min} דקות. ככה השבוע נשאר במסלול.</div>
+    <div class="row"><button class="go" data-act="energy" data-w="${missed.w}">להשלים עכשיו</button>${gymBtn}</div></section>`}
+  return `<section class="hero calm"><div class="eyebrow" style="color:var(--muted)">${who}${DAYS[dow]}</div><div class="calmcat">${cat('elphie','sleep','','אלפי ישנה')}<div><h2>היום יום מנוחה</h2><div class="muted">גם אלפי במצב מנוחה. ואם בא לך לזוז בכל זאת:</div></div></div>
+  <div class="pickgrid">${['walk','stretch'].map(k=>`<button class="pick" data-act="start" data-w="${k}"><b>${LIB[k].name}</b><span>${LIB[k].min} דקות</span></button>`).join('')}</div><button class="go alt" data-act="start" data-w="gym">יוצאים לחדר כושר? לאימון חדר כושר</button></section>`;
+}
+
+// ---------- run mode ----------
+function startRun(wid,short){
+  const P=ST.who||ST.me;
+  const steps=planSteps(wid,short,P).map(s=>Object.assign({},s));
+  for(const s of steps){if(s.t==='sets'){s.done=0;if(s.kg){const last=lastKg(P,s.name);s.last=last;s.val=last?suggestKg(last):''}}}
+  ST.run={wid,short:!!short,who:P,i:0,steps,started:Date.now(),timer:null,rest:null,finished:false,quit:false,spoken:-1};
+  ST.view='run';try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>wake=w).catch(()=>{})}catch(e){}
+  ensureAudio();renderRun();
+}
+function endRun(){ST.run=null;ST.view='home';stopTick();stopFig();try{wake&&wake.release()}catch(e){}}
+function ensureAudio(){try{if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){audio=null}}
+function tone(f,dur,at,vol){const o=audio.createOscillator(),g=audio.createGain();const t0=audio.currentTime+at;o.type='sine';o.frequency.setValueAtTime(f,t0);g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(vol||.22,t0+.015);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);o.connect(g);g.connect(audio.destination);o.start(t0);o.stop(t0+dur+.02)}
+const SFX={start:[[660,.14,0],[990,.3,.15]],stop:[[990,.14,0],[587,.4,.15]],tick:[[880,.08,0,.12]],done:[[523,.16,0],[659,.16,.13],[784,.16,.26],[1047,.5,.39]]};
+const BUZZ={start:[80,60,80],stop:[250],tick:[25],done:[80,60,80,60,200]};
+function sfx(k,delay){try{navigator.vibrate&&navigator.vibrate(BUZZ[k])}catch(e){}if(!ST.sound||!audio)return;try{for(const [f,d,at,v] of SFX[k])tone(f,d,at+(delay||0),v)}catch(e){}}
+function countdown(obj,left){const n=Math.ceil(left);if(n>=1&&n<=3&&obj.ticked!==n){obj.ticked=n;sfx('tick')}}
+function stopTick(){if(tick){clearInterval(tick);tick=null}}
+function runTick(){stopTick();tick=setInterval(()=>{const r=ST.run;if(!r){stopTick();return}const now=Date.now();
+  if(r.rest){const left=(r.rest.end-now)/1000;if(left<=0){r.rest=null;sfx('start');renderRun();return}countdown(r.rest,left)}
+  if(r.timer&&r.timer.running){const left=(r.timer.end-now)/1000;const s=r.steps[r.i];
+    if(left<=0){r.timer=null;sfx('stop');next(true);return}countdown(r.timer,left)}
+  const c=document.getElementById('clock');if(c&&r.timer)c.textContent=mmss(r.timer.running?(r.timer.end-now)/1000:r.timer.left);
+  const rc=document.getElementById('restclock');if(rc&&r.rest)rc.textContent=mmss((r.rest.end-now)/1000);
+  if(!r.timer&&!r.rest)stopTick()},250)}
+function next(afterStop){const r=ST.run;r.rest=null;r.timer=null;if(r.i<r.steps.length-1){r.i++;const s=r.steps[r.i];if(s.t==='time'&&r.autostart){r.timer={running:true,end:Date.now()+s.sec*1000+(afterStop?700:0),left:s.sec};sfx('start',afterStop?.7:0)}}else r.finished=true;renderRun()}
+function prsOf(r){const prev=logsOf(r.who);const out=[];for(const s of r.steps)if(s.t==='sets'&&s.kg&&s.done>0&&num(s.val)){const m=maxKg(prev,s.name);if(m>0&&num(s.val)>m)out.push({name:s.name,kg:num(s.val),was:m})}return out}
+function ring(n,t){const R=34,C=2*Math.PI*R,f=Math.min(1,n/t);return `<svg viewBox="0 0 84 84" width="96" height="96" aria-label="השבוע ${n} מתוך ${t}"><circle cx="42" cy="42" r="${R}" fill="none" stroke="var(--sunk)" stroke-width="9"/><circle cx="42" cy="42" r="${R}" fill="none" stroke="${f>=1?'var(--good)':'var(--accent)'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle" style="font:700 17px var(--f-body);fill:var(--ink)">${n}/${t}</text></svg>`}
+function renderRun(){
+  const r=ST.run;if(!r){ST.view='home';return render()}
+  const w=LIB[r.wid];const n=r.steps.length;
+  const voiceBtn=`<button class="btn sm" data-act="sound" aria-pressed="${ST.sound}" title="צלילי התחלה וסיום">${ST.sound?'♪ צלילים':'♪ שקט'}</button>`;
+  if(r.finished){stopFig();
+    if(!r.celebrated){r.celebrated=true;confetti();sfx('done')}
+    const P=r.who,ws=weekStart(today());const nowDone=new Set(logsOf(P).filter(l=>l.date>=ws).map(l=>l.date));nowDone.add(today());
+    const prs=prsOf(r);
+    app.innerHTML=`<div class="run"><div class="stepcard"><div class="duo">${cat('mika','cheer','','מיקה')}${cat('elphie','cheer','','אלפי')}</div><div class="big-done">סיימת!</div><div class="muted">תשואות ממיקה ומאלפי</div><div class="cue">${esc(w.name)}${r.short?' (גרסה קצרה)':''} · ${Math.max(1,Math.round((Date.now()-r.started)/60000))} דקות</div>
+    ${ring(nowDone.size,targetOf(P))}<div class="muted">${nowDone.size>=targetOf(P)?'היעד השבועי הושג!':'השבוע'}</div>
+    ${prs.map(p=>`<div class="pr">★ שיא חדש: ${esc(p.name)} ${fmtKg(p.kg)} ק״ג <span class="muted">(היה ${fmtKg(p.was)})</span></div>`).join('')}
+    ${(()=>{const os=ids().filter(o=>o!==P);r.with=r.with||[];return os.length&&!ST.readOnly?`<div class="seg" style="justify-content:center">${os.map(o=>`<button data-act="with" data-id="${esc(o)}" aria-pressed="${r.with.includes(o)}">${paw()} ביחד עם ${esc(name(o))}</button>`).join('')}</div>`:''})()}
+    <div class="lbl">איך היה?</div>
+    <div class="feel"><button data-act="feel" data-f="1">קל<small>אפשר להוסיף</small></button><button data-act="feel" data-f="2">בסדר<small>בדיוק טוב</small></button><button data-act="feel" data-f="3">קשה<small>היה מאתגר</small></button></div></div>${ST.err?`<div class="err">${esc(ST.err)}</div>`:''}</div>`;return}
+  const s=r.steps[r.i];const nx=r.steps[r.i+1];
+  let body='';
+  const lbl=s.rounds?`סבב ${s.round} מתוך ${s.rounds}`:`שלב ${r.i+1} מתוך ${n}`;
+  if(s.t==='time'){
+    const left=r.timer?(r.timer.running?(r.timer.end-Date.now())/1000:r.timer.left):s.sec;
+    body=`<div class="clock" id="clock">${mmss(left)}</div><div class="cue">${esc(s.cue)}</div>
+    <div class="next" style="width:100%">${r.timer&&r.timer.running?`<button class="btn" data-act="pause" style="padding:14px 18px">השהיה</button>`:`<button class="btn primary" data-act="play" style="padding:14px 18px">${r.timer?'להמשיך':'התחלה'}</button>`}<button class="go" data-act="next">${nx?'הבא':'סיום'}</button></div>`;
+  } else if(s.t==='sets'){
+    let sets='';for(let k=1;k<=s.sets;k++)sets+=`<button class="set${s.done>=k?' on':''}" data-act="set" data-k="${k}" aria-label="סט ${k}">${s.done>=k?'✓':k}</button>`;
+    let kg='';if(s.kg){const isPR=s.last&&maxKg(logsOf(r.who),s.name)>0&&num(s.val)>maxKg(logsOf(r.who),s.name);
+      kg=`<div class="kg"><button data-act="kg" data-d="-1" aria-label="פחות">−</button><input id="kgval" inputmode="decimal" value="${esc(s.val)}" placeholder="ק״ג" aria-label="משקל בק״ג"><button data-act="kg" data-d="1" aria-label="יותר">+</button><span class="muted">ק״ג</span></div>
+      <div class="hint">${isPR?'<b class="prtag">★ זה יהיה שיא חדש</b> · ':''}${s.last?`בפעם הקודמת ${fmtKg(s.last.kg)} ק״ג${s.last.feel===3?', והיה קשה. שומרים על אותו משקל.':num(s.val)>s.last.kg?`, אז הפעם אפשר לנסות ${fmtKg(num(s.val))}.`:'.'}`:'פעם ראשונה: לבחור משקל שאפשר לעשות איתו את כל החזרות בצורה נקייה.'}</div>`}
+    body=`<div class="target">${s.sets} × ${esc(s.reps)}</div><div class="cue">${esc(s.cue)}</div>${kg}<div class="sets">${sets}</div>
+    ${r.rest?`<div class="rest">${cat('elphie','sleep')}<span>מנוחה</span><b id="restclock">${mmss((r.rest.end-Date.now())/1000)}</b><button class="btn sm" data-act="skiprest">לדלג</button></div>`:`<div class="hint">לסמן כל סט בסיום. אחריו תתחיל מנוחה של דקה וחצי.</div>`}
+    <button class="go" data-act="next">${nx?'לתרגיל הבא':'סיום'}</button>`;
+  } else {
+    body=`<div class="target">${esc(s.reps)} חזרות</div><div class="cue">${esc(s.cue)}</div><button class="go" data-act="next">${nx?'עשיתי, הבא':'סיום'}</button>`;
+  }
+  const f=figFor(s.name);
+  app.innerHTML=`<div class="run"><div class="runtop"><b>${esc(w.name)}${r.short?' · קצר':''}</b><span class="spacer"></span>${r.quit?`<button class="btn sm danger" data-act="quitok">לצאת בלי לשמור</button><button class="btn sm" data-act="finish">לשמור מה שנעשה</button><button class="btn sm ghost" data-act="quitno">להמשיך</button>`:`${voiceBtn}<button class="btn sm ghost" data-act="quit">יציאה</button>`}</div>
+  <div class="prog"><span style="width:${(r.i/n)*100}%"></span></div>
+  <div class="stepcard"><div class="lbl">${lbl}</div><h2>${esc(s.name)}</h2>${!ST.readOnly&&(s.t==='sets'||s.t==='reps')&&altsFor(s.orig||s.name).length?`<button class="btn sm swap" data-act="swap">⇄ להחליף תרגיל</button>`:''}${f?`<svg class="fig" id="fig" viewBox="0 -10 100 106" role="img" aria-label="איור של ${esc(s.name)}"></svg>`:''}${body}</div>
+  ${nx?`<div class="upnext">אחר כך: ${esc(nx.name)}${nx.t==='time'?' · '+mmss(nx.sec):nx.t==='sets'?` · ${nx.sets}×${esc(nx.reps)}`:` · ${esc(nx.reps)}`}</div>`:''}</div>`;
+  if(f)startFig(f);else stopFig();
+  if(r.timer||r.rest)runTick();
+}
+async function saveRun(feel){
+  const r=ST.run;const w=LIB[r.wid];const weights={};
+  for(const s of r.steps)if(s.t==='sets'&&s.kg&&num(s.val)&&s.done>0)weights[s.name]=num(s.val);
+  const before=achievements(r.who).filter(a=>a.ok).map(a=>a.id);
+  const doc={who:r.who,date:today(),workout:r.wid,title:w.name,short:r.short,minutes:Math.max(1,Math.round((Date.now()-r.started)/60000)),feel:feel||0,weights,createdAt:Date.now()};
+  const mates=(r.with||[]).slice();if(mates.length)doc.with=mates;
+  const who=r.who,wid=r.wid,lvBefore=levelOf(who,wid);const ok=await write(()=>ST.db.collection('logs').add(doc));
+  if(!ok)return renderRun();
+  for(const o of mates)await write(()=>ST.db.collection('logs').add({who:o,date:doc.date,workout:wid,title:w.name,short:r.short,minutes:doc.minutes,feel:0,weights:{},with:[who,...mates.filter(x=>x!==o)],createdAt:Date.now()}));
+  endRun();ST.err='';
+  const fresh=achievements(who,logsOf(who).concat([doc])).filter(a=>a.ok&&!before.includes(a.id));
+  const lvAfter=levelOf(who,wid,logsOf(who).concat([doc]));const feelMsg=['','נרשם. בפעם הבאה אפשר להוסיף קצת.','נרשם. ככה בדיוק.','נרשם. אימון קשה ועדיין סיימת.'][feel||2];
+  const parts=[];if(fresh.length)parts.push('הישג חדש: '+fresh.map(a=>a.t).join(', '));if(lvAfter>lvBefore)parts.push(`עלית לרמה ${lvAfter+1} ב${w.name}`);
+  const sub=(lvAfter>lvBefore?(WALKY.has(wid)?LEVEL_MSG_WALK:LEVEL_MSG)[lvAfter]+'. ':'')+feelMsg+' +1 חטיף לחתולים'+(mates.length?' · נרשם גם ל'+mates.map(name).join(' ול'):'');
+  if(parts.length)flash(parts.join(' · '),sub,true);else flash(sub);
+  render();
+}
+
+// ---------- events ----------
+app.addEventListener('input',e=>{if(e.target.id==='kgval'&&ST.run){ST.run.steps[ST.run.i].val=e.target.value}});
+app.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;const r=ST.run;
+  if(a==='who'){ST.who=b.dataset.id;render()}
+  else if(a==='guide')openGuide(0);
+  else if(a==='remind')openReminder();
+  else if(a==='remindno'){ls('pushAsk','skip');ST.remindHide=true;render()}
+  else if(a==='notify')openNotify();
+  else if(a==='pet'){const sv=b.querySelector('svg');sv.classList.remove('hop');void sv.getBoundingClientRect();sv.classList.add('hop');const row=b.parentElement;row.querySelector('.petbub')?.remove();const sp=document.createElement('span');sp.className='petbub';sp.textContent=['מיאו!','פררר…','עוד חטיף?','מיאו מיאו'][Math.floor(Math.random()*4)];sp.style.left=(b.offsetLeft+b.offsetWidth/2)+'px';row.appendChild(sp);setTimeout(()=>sp.remove(),1600)}
+  else if(a==='swap')openSwap();
+  else if(a==='with'){const id=b.dataset.id;r.with=r.with||[];r.with=r.with.includes(id)?r.with.filter(x=>x!==id):r.with.concat([id]);renderRun()}
+  else if(a==='plan')openPlan();
+  else if(a==='lib')openLib();
+  else if(a==='other')openOther();
+  else if(a==='energy')openEnergy(b.dataset.w);
+  else if(a==='start')startRun(b.dataset.w,!!b.dataset.short);
+  else if(a==='del'){ST.confirm='del:'+b.dataset.id;render()}
+  else if(a==='cancel'){ST.confirm=null;render()}
+  else if(a==='delok'){ST.confirm=null;await write(()=>ST.db.collection('logs').doc(b.dataset.id).delete());render()}
+  else if(a==='cheer'){b.disabled=true;const id=ST.me+'_'+b.dataset.log;if(await write(()=>ST.db.collection('cheers').doc(id).set({from:ST.me,to:b.dataset.to,logId:b.dataset.log,at:Date.now(),seen:false}))){b.outerHTML='<span class="sent pop">'+paw()+' נשלח כיף</span>'}else b.disabled=false}
+  else if(a==='thanks'){b.disabled=true;await write(()=>ST.db.collection('cheers').doc(b.dataset.id).update({seen:true}))}
+  // run
+  else if(a==='sound'){ST.sound=!ST.sound;try{localStorage.setItem('sound',ST.sound?'on':'off')}catch(e){}if(ST.sound){ensureAudio();sfx('tick')}renderRun()}
+  else if(a==='next'){ensureAudio();r.autostart=true;next()}
+  else if(a==='play'){ensureAudio();const s=r.steps[r.i];const left=r.timer?r.timer.left:s.sec;r.timer={running:true,end:Date.now()+left*1000,left};sfx('start');renderRun()}
+  else if(a==='pause'){r.timer={running:false,left:(r.timer.end-Date.now())/1000};stopTick();renderRun()}
+  else if(a==='set'){ensureAudio();const s=r.steps[r.i];const k=+b.dataset.k;if(s.done>=k){s.done=k-1;r.rest=null}else{s.done=k;if(k<s.sets){r.rest={end:Date.now()+90000};sfx('stop')}else{r.rest=null}}renderRun()}
+  else if(a==='skiprest'){r.rest=null;renderRun()}
+  else if(a==='kg'){const s=r.steps[r.i];const step=num(s.val)>=20?2.5:1;s.val=Math.max(0,num(s.val)+(+b.dataset.d)*step);renderRun()}
+  else if(a==='quit'){r.quit=true;renderRun()}
+  else if(a==='quitno'){r.quit=false;renderRun()}
+  else if(a==='quitok'){endRun();render()}
+  else if(a==='finish'){r.quit=false;r.finished=true;stopTick();renderRun()}
+  else if(a==='feel'){b.disabled=true;saveRun(+b.dataset.f)}
+});
+
+// ---------- sheets ----------
+function closeSheet(){if(sheet){sheet.remove();sheet=null}}
+function openSheet(html,onClick){closeSheet();sheet=document.createElement('div');sheet.className='scrim';sheet.innerHTML=`<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;sheet.addEventListener('click',e=>{if(e.target===sheet)return closeSheet();onClick(e)});document.body.appendChild(sheet)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+function openEnergy(wid){
+  const w=LIB[wid];
+  openSheet(`<h2>כמה אנרגיה יש היום?</h2><div class="energy">
+    <button data-e="full"><b>הרבה</b><span>${esc(w.name)} המלא · ${w.min} דקות</span></button>
+    <button data-e="short"><b>קצת</b><span>גרסה קצרה · ${w.short} דקות</span></button>
+    <button data-e="low"><b>כמעט אין</b><span>הליכה נעימה · 15 דקות</span></button></div>
+    <div class="muted">גם יום קצר שומר על הרצף. העיקר להופיע.</div><button class="btn ghost" data-close="1">ביטול</button>`,e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.close)return closeSheet();
+    if(b.dataset.e){closeSheet();if(b.dataset.e==='full')startRun(wid,false);else if(b.dataset.e==='short')startRun(wid,true);else startRun('walk',true)}});
+}
+function openSwap(){const r=ST.run;if(!r)return;const s=r.steps[r.i];const orig=s.orig||s.name;
+  const base=stepsOf(r.wid,r.short).find(x=>x.name===orig)||s;const opts=[[orig,base.cue]].concat(altsFor(orig).map(a=>[a[0],a[1]]));
+  openSheet(`<h2>להחליף תרגיל</h2><div class="muted">ההחלפה נשמרת גם לפעמים הבאות. אפשר להחזיר מכאן בכל זמן.</div><div class="lib">${opts.map(([n,c])=>`<button class="pick" data-n="${esc(n)}"><span style="display:grid;gap:2px;text-align:start"><b style="color:var(--ink)">${esc(n)}${n===orig?' (המקורי)':''}</b><span>${esc(c)}</span></span><span>${n===s.name?'✓':''}</span></button>`).join('')}</div><button class="btn ghost" data-close="1">ביטול</button>`,
+  e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.close)return closeSheet();const n=b.dataset.n;if(!n)return;closeSheet();if(n===s.name)return;
+    const c=n===orig?base.cue:cueFor(orig,n);
+    for(const st of r.steps)if((st.orig||st.name)===orig){st.orig=orig;st.name=n;st.cue=c;if(st.t==='sets'&&st.kg){const last=lastKg(r.who,n);st.last=last;st.val=last?suggestKg(last):''}}
+    r.spoken=-1;renderRun();saveSwap(r.who,orig,n)})}
+function libList(){return `<div class="lib">${Object.entries(LIB).map(([k,w])=>`<button class="pick" data-w="${k}"><span style="display:grid;gap:2px;text-align:start"><b style="color:var(--ink)">${w.name}</b><span>${esc(w.where)} · ${esc(stepLine(k))}</span></span><span>${w.min} דק׳</span></button>`).join('')}</div>`}
+function openLib(){openSheet(`<h2>איזה אימון?</h2>${libList()}<button class="btn ghost" data-close="1">סגירה</button>`,e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.close)return closeSheet();if(b.dataset.w){closeSheet();startRun(b.dataset.w,false)}})}
+function openOther(){
+  const F={what:'',min:30,date:today(),with:[]};const P0=ST.who||ST.me;const mates=ids().filter(o=>o!==P0);
+  const body=()=>`<h2>מה עשית?</h2><div class="seg">${OTHER.map(o=>`<button data-what="${esc(o)}" aria-pressed="${F.what===o}">${esc(o)}</button>`).join('')}</div>
+  <div class="fld"><span class="lab">כמה זמן</span><div class="seg">${[15,30,45,60,90].map(m=>`<button data-min="${m}" aria-pressed="${F.min===m}">${m} דק׳</button>`).join('')}</div></div>
+  <div class="fld"><span class="lab">מתי</span><div class="seg"><button data-date="${today()}" aria-pressed="${F.date===today()}">היום</button><button data-date="${addDays(today(),-1)}" aria-pressed="${F.date!==today()}">אתמול</button></div></div>${mates.length?`<div class="fld"><span class="lab">עם מי?</span><div class="seg">${mates.map(o=>`<button data-with="${esc(o)}" aria-pressed="${F.with.includes(o)}">${paw()} ביחד עם ${esc(name(o))}</button>`).join('')}</div></div>`:''}
+  <div style="display:flex;gap:8px"><button class="btn primary" data-save="1" ${F.what?'':'disabled'} style="flex:1;padding:12px">לרשום</button><button class="btn ghost" data-close="1">ביטול</button></div>`;
+  openSheet(body(),async e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.close)return closeSheet();
+    if(b.dataset.with){const o=b.dataset.with;F.with=F.with.includes(o)?F.with.filter(x=>x!==o):F.with.concat([o])}else if(b.dataset.what){F.what=b.dataset.what}else if(b.dataset.min){F.min=+b.dataset.min}else if(b.dataset.date){F.date=b.dataset.date}
+    else if(b.dataset.save){b.disabled=true;const P=ST.who||ST.me;const before=achievements(P).filter(a=>a.ok).map(a=>a.id);const doc={who:P,date:F.date,workout:'other',title:F.what,minutes:F.min,feel:0,createdAt:Date.now()};if(F.with.length)doc.with=F.with.slice();
+      if(await write(()=>ST.db.collection('logs').add(doc))){for(const o of F.with)await write(()=>ST.db.collection('logs').add(Object.assign({},doc,{who:o,with:[P,...F.with.filter(x=>x!==o)],createdAt:Date.now()})));closeSheet();const fresh=achievements(P,logsOf(P).concat([doc])).filter(a=>a.ok&&!before.includes(a.id));
+        const sub='נרשם. כל תנועה נחשבת. +1 חטיף לחתולים'+(F.with.length?' · נרשם גם ל'+F.with.map(name).join(' ול'):'');if(fresh.length)flash('הישג חדש: '+fresh.map(a=>a.t).join(', '),sub,true);else flash(sub);render()}return}
+    sheet.querySelector('.sheet').innerHTML=body()});
+}
+function openPlan(){
+  const P=ST.who||ST.me;const cur=routineOf(P)||{};const D={};for(const k in cur)D[k]=cur[k];
+  const body=()=>{let h=`<h2>התוכנית השבועית${P!==ST.me?' של '+esc(name(P)):''}</h2><div class="muted">בוחרים ימים. כמה ימים שנבחרו, זה היעד השבועי. 2–3 ימים זו התחלה מצוינת.</div>
+  <div class="daychips">${DL.map((l,i)=>`<button data-day="${i}" aria-pressed="${!!D[i]}" aria-label="${DAYS[i]}">${l}</button>`).join('')}</div>`;
+  const sel=Object.keys(D).map(Number).sort();
+  if(sel.length)h+=`<div class="fld"><span class="lab">איזה אימון בכל יום</span>${sel.map(i=>`<div class="dayrow"><span>${DAYS[i]}</span><select class="inp" id="d-${i}" data-dsel="${i}">${Object.entries(LIB).map(([k,w])=>`<option value="${k}"${D[i]===k?' selected':''}>${w.name} · ${w.min} דק׳</option>`).join('')}</select></div>`).join('')}</div>`;
+  h+=`<div style="display:flex;gap:8px"><button class="btn primary" data-save="1" style="flex:1;padding:12px">שמירה</button><button class="btn ghost" data-close="1">ביטול</button></div>`;return h};
+  openSheet(body(),async e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.close)return closeSheet();
+    if(b.dataset.day!==undefined){const i=b.dataset.day;if(D[i])delete D[i];else{const used=Object.values(D);D[i]=ROTATION.find(k=>!used.includes(k))||'homeA'}sheet.querySelector('.sheet').innerHTML=body();return}
+    if(b.dataset.remind){closeSheet();return openNotify()}
+    if(b.dataset.save){b.disabled=true;if(await write(()=>ST.db.collection('routines').doc(P).set(Object.assign({},ST.routines[P]||{},{days:D,updatedAt:Date.now()})))){if(P===ST.me&&Object.keys(D).length&&!pushOn()){sheet.querySelector('.sheet').innerHTML=`<div class="guide"><div class="art">${cat('mika','sitHappy')}</div><h2>נשמר!</h2><p class="muted" style="margin:0">רוצה שמיקה תזכיר? התראה בטלפון בכל יום אימון.</p><button class="go" data-remind="1">להפעיל התראות</button><button class="btn ghost" data-close="1">לא עכשיו</button></div>`}else closeSheet()}else b.disabled=false}});
+  sheet.addEventListener('change',e=>{const s=e.target.closest('[data-dsel]');if(s)D[s.dataset.dsel]=s.value});
+}
+
+window.__startApp=()=>{start({});loadPush()};
+})();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
+<script src="config.js"></script>
+<script src="shim.js"></script>
+</body>
+</html>

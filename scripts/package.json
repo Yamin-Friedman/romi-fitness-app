@@ -1,0 +1,7 @@
+{
+  "name": "romi-fitness-notify",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node test-plan.mjs", "notify": "node notify.mjs" },
+  "dependencies": { "firebase-admin": "^12.7.0" }
+}

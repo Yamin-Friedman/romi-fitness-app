@@ -1,0 +1,20 @@
+rules_version = '2';
+// Paste into Firebase console → Firestore → Rules, with your two emails in MEMBERS.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function member() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in ['first@example.com', 'second@example.com'];
+    }
+    // shared between the two of you
+    match /logs/{id}      { allow read, write: if member(); }
+    match /routines/{id}  { allow read, write: if member(); }
+    match /cheers/{id}    { allow read, write: if member(); }
+    match /meta/{id}      { allow read, write: if member(); }
+    match /profiles/{uid} { allow read: if member(); allow write: if member() && request.auth.uid == uid; }
+    // each person's notification settings and phone tokens: only their own
+    match /settings/{uid} { allow read, write: if member() && request.auth.uid == uid; }
+    // notifyState is written only by the scheduled sender (admin access), never by the app
+  }
+}
