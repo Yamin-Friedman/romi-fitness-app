@@ -292,6 +292,15 @@ html,body{overflow-x:hidden}
 }
 
 .qrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qchip{justify-content:center}
+
+/* feeding */
+.treatsLeft{text-align:center;font-size:14px;margin-top:-4px}
+.feedhit:focus-visible{outline:3px solid var(--accent)}
+@media (prefers-reduced-motion:no-preference){
+  .bowl.full .bfish{transform-box:fill-box;transform-origin:50% 100%;animation:wiggle 1.4s ease-in-out infinite}
+  @keyframes wiggle{50%{transform:rotate(8deg) translateY(-1px)}}
+  .feedhit{animation:none}
+}
 </style>
 </head>
 <body>
@@ -472,7 +481,7 @@ function loaded(){return ST.loaded.logs&&ST.loaded.routines&&ST.loaded.people}
 async function registerMe(){if(ST.peopleWritten||!ST.me||ST.readOnly||ST.people.includes(ST.me))return;ST.peopleWritten=true;try{await ST.db.doc('meta/people').set({ids:[...ST.people,ST.me]})}catch(e){if(e&&(e.code==='invalid_argument'||e.code==='permission-denied'))ST.readOnly=true}}
 function ids(){const s=new Set(ST.people);if(ST.me)s.add(ST.me);for(const l of ST.logs)if(l.who)s.add(l.who);for(const k in ST.routines)s.add(k);return [...s]}
 let lastKey='';
-async function changed(){const all=ids();const k=all.join(',');if(ST.user&&k!==lastKey){lastKey=k;try{ST.profiles=await ST.user.profiles(all)}catch(e){}}if(ST.view!=='run')render()}
+async function changed(){const all=ids();const k=all.join(',');if(ST.user&&k!==lastKey){lastKey=k;try{ST.profiles=await ST.user.profiles(all)}catch(e){}}if(ST.view!=='run'&&!feeding)render()}
 async function write(fn){try{await fn();return true}catch(e){ST.err=e&&(e.code==='quota_exceeded'||e.code==='resource-exhausted')?'המאגר מלא. כדאי למחוק אימונים ישנים.':e&&(e.code==='invalid_argument'||e.code==='permission-denied')?'השמירה נדחתה: לחשבון הזה אין הרשאה.':'השמירה נכשלה, אפשר לנסות שוב.';render();return false}}
 function flash(title,sub,big){ST.flash={title,sub:sub||'',big:!!big,at:Date.now()};if(big)confetti();setTimeout(()=>{ST.flash=null;if(ST.view==='home')render()},big?9000:6000)}
 
@@ -631,7 +640,7 @@ function outfits(P){const A=achievements(P);const ok=new Set(A.filter(a=>a.ok).m
   const nx=list.find(x=>!ok.has(x.a));return {acc,next:nx,nextA:nx&&A.find(a=>a.id===nx.a)}}
 function catsCard(P){const o=outfits(P);const mood=MOOD[moodOf(P)];const treats=logsOf(P).length;
   const hop=ST.flash&&Date.now()-(ST.flash.at||0)<1500?' hopnow':'';
-  return `<div class="card catscard"><h3>מיקה ואלפי</h3><div class="sceneWrap${hop}">${scene(P,o,mood)}<button class="pethit" data-act="pet2" data-who="elphie" style="left:14%;top:30%;width:34%;height:48%" aria-label="ללטף את אלפי"></button><button class="pethit" data-act="pet2" data-who="mika" style="left:68%;top:26%;width:28%;height:42%" aria-label="ללטף את מיקה"></button></div>
+  return `<div class="card catscard"><h3>מיקה ואלפי</h3><div class="sceneWrap${hop}">${scene(P,o,mood)}<button class="pethit" data-act="pet2" data-who="elphie" style="left:14%;top:30%;width:34%;height:48%" aria-label="ללטף את אלפי"></button><button class="pethit" data-act="pet2" data-who="mika" style="left:68%;top:26%;width:28%;height:42%" aria-label="ללטף את מיקה"></button>${P===ST.me&&!ST.readOnly&&treatsLeft(P)?'<button class="pethit feedhit" data-act="feed" style="left:51%;top:76%;width:16%;height:22%" aria-label="להאכיל את החתולים"></button>':''}</div>${treatsLine(P)}
   <div class="moodline">${esc(mood.line)}</div>
   <div class="treats">${fish()}<span><b>${treats}</b> ${treats===1?'חטיף':'חטיפים'}</span><span class="muted">· כל אימון הוא חטיף לחתולים</span></div>
   ${o.next?`<div class="nextprize">הפרס הבא: <b>${esc(o.next.t)}</b>, על ${esc(o.nextA.t)}${o.nextA.left>0?` (עוד ${o.nextA.left})`:''}</div>`:`<div class="nextprize">כל הפרסים נפתחו!</div>`}</div>`}
@@ -753,7 +762,12 @@ function scene(P,o,mood){
   s+=`<rect x="226" y="113" width="98" height="30" rx="3" fill="var(--sc-wood2)" stroke="${OL}" stroke-width="2.4"/><circle cx="275" cy="128" r="3.4" fill="${OL}"/>`;
   s+=`<path d="M232 156 L232 162 M318 156 L318 162" stroke="${OL}" stroke-width="4" stroke-linecap="round"/>`;
   // treat bowl
-  s+=`<g transform="translate(200 166)"><path d="M-14 -6 L14 -6 L10 4 L-10 4 Z" fill="var(--c2)" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><path d="M-9 -7 Q-4 -12 0 -8 Q4 -12 9 -7" fill="#F6C945" stroke="${OL}" stroke-width="1.4"/></g>`;
+  const left=treatsLeft(P);
+  s+=`<g class="bowl${left?' full':''}" transform="translate(${BOWL.x} ${BOWL.y}) scale(1.6)">`;
+  for(let k=0;k<Math.min(left,3);k++)s+=`<g class="bfish" style="animation-delay:${-k*.4}s"><g transform="translate(${[-6,5,-1][k]} ${[-9,-10,-14][k]}) rotate(${[-30,25,-80][k]})">${FISH_PATH}</g></g>`;
+  s+=`<path d="M-14 -6 L14 -6 L10 4 L-10 4 Z" fill="var(--c2)" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`;
+  if(left>3)s+=`<g transform="translate(15 -12)"><circle r="7" fill="var(--accent)" stroke="${OL}" stroke-width="1.4"/><text y="3.2" text-anchor="middle" style="font:700 8.5px var(--f-body);fill:var(--on-accent)">${left>99?'99':left}</text></g>`;
+  s+='</g>';
   return `<svg class="scene" viewBox="0 0 340 180" role="img" aria-label="מיקה במגירה ואלפי על הספה">${s}</svg>`;
 }
 
@@ -787,6 +801,38 @@ const ICON={
 };
 function icon(n){return `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`}
 
+
+// ---------- feeding: each logged workout leaves a fish in the bowl; tapping the bowl feeds a cat ----------
+const BOWL={x:200,y:163};
+const FISH_PATH=`<path d="M-8 0 Q-3 -5 3 -3 L8 -6 L7 0 L8 6 L3 3 Q-3 5 -8 0 Z" fill="var(--c2)" stroke="${OL}" stroke-width="1.2" stroke-linejoin="round"/><circle cx="-4.5" cy="-.6" r=".9" fill="${OL}"/>`;
+const FEED_AT={mika:{x:275,y:96},elphie:{x:95,y:104}};
+const YUM=['ממממ!','יאמי!','עוד אחד?','תודה!','פררר…'];
+function treatsLeft(P){return Math.max(0,logsOf(P).length-(+(ST.routines[P]&&ST.routines[P].fed)||0))}
+let feeding=false;
+async function feed(btn){
+  const P=ST.who||ST.me;if(feeding||P!==ST.me||ST.readOnly||!treatsLeft(P))return;feeding=true;
+  const wrap=btn.closest('.sceneWrap');const svg=wrap.querySelector('.scene');
+  const who=((+(ST.routines[P]&&ST.routines[P].fed)||0)%2)?'elphie':'mika';const to=FEED_AT[who];
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // a fish jumps from the bowl to the cat
+  const bowlFish=svg.querySelectorAll('.bowl .bfish');if(bowlFish.length)bowlFish[bowlFish.length-1].remove();
+  if(!reduce){
+    const f=document.createElementNS('http://www.w3.org/2000/svg','g');f.innerHTML=`<g transform="scale(1.4)">${FISH_PATH}</g>`;svg.appendChild(f);
+    const dx=to.x-BOWL.x,dy=to.y-BOWL.y;
+    await f.animate([{transform:`translate(${BOWL.x}px,${BOWL.y-8}px) rotate(0deg)`},{transform:`translate(${BOWL.x+dx/2}px,${Math.min(BOWL.y,to.y)-60}px) rotate(${dx>0?200:-200}deg)`,offset:.5},{transform:`translate(${to.x}px,${to.y}px) rotate(${dx>0?380:-380}deg) scale(.4)`}],{duration:650,easing:'ease-in-out'}).finished.catch(()=>{});
+    f.remove();
+  }
+  const c=svg.querySelector(`[data-who="${who}"]`);if(c){c.classList.remove('hop');void c.getBoundingClientRect();c.classList.add('hop')}
+  const hit=wrap.querySelector(`.pethit[data-who="${who}"]`);wrap.querySelector('.petbub')?.remove();
+  if(hit){const sp=document.createElement('span');sp.className='petbub';sp.textContent=YUM[Math.floor(Math.random()*YUM.length)];sp.style.left=(hit.offsetLeft+hit.offsetWidth/2)+'px';sp.style.top=(hit.offsetTop-6)+'px';wrap.appendChild(sp)}
+  // save, then redraw once the little show is over
+  const n=(+(ST.routines[P]&&ST.routines[P].fed)||0)+1;
+  ST.routines[P]=Object.assign({},ST.routines[P]||{},{fed:n});
+  await write(()=>ST.db.collection('routines').doc(P).set({fed:n},{merge:true}));
+  setTimeout(()=>{feeding=false;const keep=wrap.querySelector('.petbub');render();const w2=document.querySelector('.sceneWrap');if(keep&&w2){w2.appendChild(keep);setTimeout(()=>keep.remove(),900)}},reduce?300:1000);
+}
+function treatsLine(P){const left=treatsLeft(P);const mine=P===ST.me&&!ST.readOnly;
+  return `<div class="treatsLeft muted">${left?(mine?`${left===1?'חטיף אחד מחכה':left+' חטיפים מחכים'} בקערה. לחיצה על הקערה מאכילה.`:`${left===1?'חטיף אחד':left+' חטיפים'} בקערה.`):'הקערה ריקה. האימון הבא ימלא אותה.'}</div>`}
 // ---------- notifications (Firebase Cloud Messaging, sent by the scheduled GitHub job) ----------
 ST.push=null; // saved settings for me
 async function loadPush(){try{ST.push=await window.__push.get()}catch(e){ST.push=null}if(ST.view==='home')render()}
@@ -1042,6 +1088,7 @@ app.addEventListener('click',async e=>{
   else if(a==='undo')undoQuick();
   else if(a==='tab'){ST.tab=b.dataset.tab;render();scrollTo(0,0)}
   else if(a==='histall'){ST.histAll=true;render()}
+  else if(a==='feed')feed(b);
   else if(a==='pet2'){const w=b.parentElement;const sv=w.querySelector('.scene [data-who="'+b.dataset.who+'"]');if(sv){sv.classList.remove('hop');void sv.getBoundingClientRect();sv.classList.add('hop')}w.querySelector('.petbub')?.remove();const sp=document.createElement('span');sp.className='petbub';sp.textContent=['מיאו!','פררר…','עוד חטיף?','מיאו מיאו'][Math.floor(Math.random()*4)];sp.style.left=(b.offsetLeft+b.offsetWidth/2)+'px';sp.style.top=(b.offsetTop-6)+'px';w.appendChild(sp);setTimeout(()=>sp.remove(),1600)}
   else if(a==='pet'){const sv=b.querySelector('svg');sv.classList.remove('hop');void sv.getBoundingClientRect();sv.classList.add('hop');const row=b.parentElement;row.querySelector('.petbub')?.remove();const sp=document.createElement('span');sp.className='petbub';sp.textContent=['מיאו!','פררר…','עוד חטיף?','מיאו מיאו'][Math.floor(Math.random()*4)];sp.style.left=(b.offsetLeft+b.offsetWidth/2)+'px';row.appendChild(sp);setTimeout(()=>sp.remove(),1600)}
   else if(a==='swap')openSwap();

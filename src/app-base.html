@@ -385,7 +385,7 @@ function loaded(){return ST.loaded.logs&&ST.loaded.routines&&ST.loaded.people}
 async function registerMe(){if(ST.peopleWritten||!ST.me||ST.readOnly||ST.people.includes(ST.me))return;ST.peopleWritten=true;try{await ST.db.doc('meta/people').set({ids:[...ST.people,ST.me]})}catch(e){if(e&&e.code==='invalid_argument')ST.readOnly=true}}
 function ids(){const s=new Set(ST.people);if(ST.me)s.add(ST.me);for(const l of ST.logs)if(l.who)s.add(l.who);for(const k in ST.routines)s.add(k);return [...s]}
 let lastKey='';
-async function changed(){const all=ids();const k=all.join(',');if(ST.user&&k!==lastKey){lastKey=k;try{ST.profiles=await ST.user.profiles(all)}catch(e){}}if(ST.view!=='run')render()}
+async function changed(){const all=ids();const k=all.join(',');if(ST.user&&k!==lastKey){lastKey=k;try{ST.profiles=await ST.user.profiles(all)}catch(e){}}if(ST.view!=='run'&&!feeding)render()}
 async function write(fn){try{await fn();return true}catch(e){ST.err=e&&e.code==='quota_exceeded'?'המאגר מלא. כדאי למחוק אימונים ישנים.':e&&e.code==='invalid_argument'?'השמירה נדחתה. כנראה יש לך הרשאת צפייה בלבד.':'השמירה נכשלה, אפשר לנסות שוב.';render();return false}}
 function flash(title,sub,big){ST.flash={title,sub:sub||'',big:!!big,at:Date.now()};if(big)confetti();setTimeout(()=>{ST.flash=null;if(ST.view==='home')render()},big?9000:6000)}
 
@@ -544,7 +544,7 @@ function outfits(P){const A=achievements(P);const ok=new Set(A.filter(a=>a.ok).m
   const nx=list.find(x=>!ok.has(x.a));return {acc,next:nx,nextA:nx&&A.find(a=>a.id===nx.a)}}
 function catsCard(P){const o=outfits(P);const mood=MOOD[moodOf(P)];const treats=logsOf(P).length;
   const hop=ST.flash&&Date.now()-(ST.flash.at||0)<1500?' hopnow':'';
-  return `<div class="card catscard"><h3>מיקה ואלפי</h3><div class="sceneWrap${hop}">${scene(P,o,mood)}<button class="pethit" data-act="pet2" data-who="elphie" style="left:14%;top:30%;width:34%;height:48%" aria-label="ללטף את אלפי"></button><button class="pethit" data-act="pet2" data-who="mika" style="left:68%;top:26%;width:28%;height:42%" aria-label="ללטף את מיקה"></button></div>
+  return `<div class="card catscard"><h3>מיקה ואלפי</h3><div class="sceneWrap${hop}">${scene(P,o,mood)}<button class="pethit" data-act="pet2" data-who="elphie" style="left:14%;top:30%;width:34%;height:48%" aria-label="ללטף את אלפי"></button><button class="pethit" data-act="pet2" data-who="mika" style="left:68%;top:26%;width:28%;height:42%" aria-label="ללטף את מיקה"></button>${P===ST.me&&!ST.readOnly&&treatsLeft(P)?'<button class="pethit feedhit" data-act="feed" style="left:51%;top:76%;width:16%;height:22%" aria-label="להאכיל את החתולים"></button>':''}</div>${treatsLine(P)}
   <div class="moodline">${esc(mood.line)}</div>
   <div class="treats">${fish()}<span><b>${treats}</b> ${treats===1?'חטיף':'חטיפים'}</span><span class="muted">· כל אימון הוא חטיף לחתולים</span></div>
   ${o.next?`<div class="nextprize">הפרס הבא: <b>${esc(o.next.t)}</b>, על ${esc(o.nextA.t)}${o.nextA.left>0?` (עוד ${o.nextA.left})`:''}</div>`:`<div class="nextprize">כל הפרסים נפתחו!</div>`}</div>`}
@@ -776,6 +776,7 @@ app.addEventListener('click',async e=>{
   else if(a==='remindno'){ls('icsDone','skip');ST.remindHide=true;render()}
   else if(a==='tab'){ST.tab=b.dataset.tab;render();scrollTo(0,0)}
   else if(a==='histall'){ST.histAll=true;render()}
+  else if(a==='feed')feed(b);
   else if(a==='pet2'){const w=b.parentElement;const sv=w.querySelector('.scene [data-who="'+b.dataset.who+'"]');if(sv){sv.classList.remove('hop');void sv.getBoundingClientRect();sv.classList.add('hop')}w.querySelector('.petbub')?.remove();const sp=document.createElement('span');sp.className='petbub';sp.textContent=['מיאו!','פררר…','עוד חטיף?','מיאו מיאו'][Math.floor(Math.random()*4)];sp.style.left=(b.offsetLeft+b.offsetWidth/2)+'px';sp.style.top=(b.offsetTop-6)+'px';w.appendChild(sp);setTimeout(()=>sp.remove(),1600)}
   else if(a==='pet'){const sv=b.querySelector('svg');sv.classList.remove('hop');void sv.getBoundingClientRect();sv.classList.add('hop');const row=b.parentElement;row.querySelector('.petbub')?.remove();const sp=document.createElement('span');sp.className='petbub';sp.textContent=['מיאו!','פררר…','עוד חטיף?','מיאו מיאו'][Math.floor(Math.random()*4)];sp.style.left=(b.offsetLeft+b.offsetWidth/2)+'px';row.appendChild(sp);setTimeout(()=>sp.remove(),1600)}
   else if(a==='swap')openSwap();

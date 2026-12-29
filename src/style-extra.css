@@ -58,3 +58,12 @@
 }
 
 .qrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qchip{justify-content:center}
+
+/* feeding */
+.treatsLeft{text-align:center;font-size:14px;margin-top:-4px}
+.feedhit:focus-visible{outline:3px solid var(--accent)}
+@media (prefers-reduced-motion:no-preference){
+  .bowl.full .bfish{transform-box:fill-box;transform-origin:50% 100%;animation:wiggle 1.4s ease-in-out infinite}
+  @keyframes wiggle{50%{transform:rotate(8deg) translateY(-1px)}}
+  .feedhit{animation:none}
+}
