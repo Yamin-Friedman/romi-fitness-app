@@ -67,3 +67,5 @@
   @keyframes wiggle{50%{transform:rotate(8deg) translateY(-1px)}}
   .feedhit{animation:none}
 }
+
+.beatwarn{display:grid;gap:2px;text-align:start;border:2px solid var(--danger);font:inherit;color:inherit}.beat.bad{color:var(--danger);font-weight:700}

@@ -131,7 +131,7 @@ async function main() {
   ]);
   const S = byId(settings);
   const out = plan({ settings: S, state: byId(state), routines: byId(routines), logs, cheers, profiles: byId(profiles) }, now);
-  let sent = 0; const dead = {};
+  let sent = 0, failed = 0; const dead = {};
   for (const m of out.messages) {
     for (const token of S[m.uid].tokens) {
       try {
@@ -140,6 +140,7 @@ async function main() {
       } catch (e) {
         const code = e?.errorInfo?.code || e?.code || '';
         if (/registration-token-not-registered|invalid-registration-token|invalid-argument/.test(code)) (dead[m.uid] ||= []).push(token);
+        else failed++; // anything but a stale phone token is a real problem
         console.log('send failed', m.uid.slice(0, 6), code);
       }
     }
@@ -147,7 +148,10 @@ async function main() {
   const w = db.batch();
   for (const [uid, st] of Object.entries(out.state)) w.set(db.collection('notifyState').doc(uid), st, { merge: true });
   for (const [uid, toks] of Object.entries(dead)) w.update(db.collection('settings').doc(uid), { tokens: FieldValue.arrayRemove(...toks) });
+  // heartbeat for the app: when the sender last ran, and whether it worked
+  w.set(db.doc('meta/notifier'), { lastRun: now, messages: out.messages.length, sent, failed }, { merge: true });
   await w.commit();
+  if (failed) { console.error(`${failed} notification(s) failed to send`); process.exitCode = 1; }
   console.log(`people ${settings.length}, messages ${out.messages.length}, sent ${sent}, dropped tokens ${Object.values(dead).flat().length}`);
 }
 

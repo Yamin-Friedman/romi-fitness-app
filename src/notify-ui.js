@@ -1,6 +1,13 @@
 // ---------- notifications (Firebase Cloud Messaging, sent by the scheduled GitHub job) ----------
 ST.push=null; // saved settings for me
-async function loadPush(){try{ST.push=await window.__push.get()}catch(e){ST.push=null}if(ST.view==='home')render()}
+async function loadPush(){try{ST.push=await window.__push.get()}catch(e){ST.push=null}await loadBeat();if(ST.view==='home')render()}
+// the sender's heartbeat (meta/notifier.lastRun): warn when it has been quiet for hours
+async function loadBeat(){try{const s=await ST.db.doc('meta/notifier').get();ST.beat=s.exists?s.data():null}catch(e){ST.beat=null}}
+function beatAge(){return ST.beat&&ST.beat.lastRun?(Date.now()-ST.beat.lastRun)/36e5:null}
+function beatWarn(){const h=beatAge();return pushOn()&&h!==null&&h>=3}
+function beatLine(){const h=beatAge();if(h===null)return '';const m=Math.round(h*60);
+  return `<div class="muted beat${h>=3?' bad':''}" style="font-size:14px">${h>=3?'⚠️ שליחת ההתראות לא רצה כבר '+Math.floor(h)+' שעות. כדאי לבדוק את cron-job.org.':'השליחה האחרונה נבדקה לפני '+(m<1?'פחות מדקה':m===1?'דקה':m+' דקות')+'. הכול עובד.'}</div>`}
+setInterval(()=>{if(ST.db&&ST.view==='home'&&!sheet)loadBeat().then(()=>{if(beatWarn()&&!document.querySelector('.beatwarn'))render()})},15*60e3);
 function pushOn(){return !!(ST.push&&ST.push.on&&window.__push&&window.__push.state()==='ready'&&window.Notification&&Notification.permission==='granted')}
 const PTIMES=(()=>{const a=[];for(let h=6;h<=21;h++)for(const m of ['00','30'])a.push(String(h).padStart(2,'0')+':'+m);return a})();
 function openNotify(){
@@ -25,6 +32,7 @@ function openNotify(){
           <button data-ptog="partner" aria-pressed="${!!s.partner}">אימון של ${esc(partnerName())}</button>
           <button data-ptog="cheers" aria-pressed="${!!s.cheers}">כיף שקיבלתי</button>
           <button data-ptog="summary" aria-pressed="${s.summary!==false}">סיכום שבועי</button></div>
+        ${beatLine()}
         <div class="muted" style="font-size:14px">אם כבר התאמנת באותו יום, לא תגיע תזכורת. אם יום אימון פוספס, למחרת באותה שעה תגיע הצעה להשלים. הסיכום השבועי מגיע בשבת ב-20:00. ההתראות יוצאות כל כמה דקות, אז לפעמים הן מאחרות קצת.</div></div>
         <div style="display:flex;gap:8px;width:100%"><button class="btn" data-ptest="1" style="flex:1">התראת בדיקה</button><button class="btn ghost" data-poff="1">לכבות</button></div>`;
     }

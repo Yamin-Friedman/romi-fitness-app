@@ -622,6 +622,7 @@ function homeHTML(){
   h+=`<nav class="tabs" aria-label="מסכים"><button data-act="tab" data-tab="today" aria-pressed="${tab==='today'}">${icon('today')}<span>היום</span></button><button data-act="tab" data-tab="progress" aria-pressed="${tab==='progress'}">${icon('progress')}<span>ההתקדמות</span></button></nav>`;
   if(all.length>1)h+=`<div class="people">${all.map(id=>`<button class="chip" data-act="who" data-id="${esc(id)}" aria-pressed="${id===P}">${av(id)}<span>${esc(name(id))}</span></button>`).join('')}</div>`;
   if(ST.err)h+=`<div class="err">${esc(ST.err)}</div>`;
+  if(typeof beatWarn==='function'&&beatWarn())h+=`<button class="card beatwarn" data-act="notify"><b>⚠️ ההתראות לא נשלחות</b><span class="muted">שליחת ההתראות לא רצה כבר ${Math.floor(beatAge())} שעות, אז תזכורות לא יגיעו. לפרטים.</span></button>`;
   if(ST.readOnly)h+=`<div class="muted">יש לך הרשאת צפייה בלבד, אז אי אפשר לשמור.</div>`;
   // high-fives received
   if(P===ST.me){for(const c of ST.cheers.filter(c=>c.to===ST.me&&!c.seen).slice(0,2)){const l=ST.logs.find(x=>x.id===c.logId);
