@@ -48,7 +48,7 @@ const swReady=('serviceWorker' in navigator)?navigator.serviceWorker.register('s
 let installEvt=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;window.__onInstallable&&window.__onInstallable()});
 const settingsRef=()=>fs.collection('settings').doc(me.uid);
-const DEFAULTS={on:false,time:'18:00',workout:true,partner:true,cheers:true};
+const DEFAULTS={on:false,time:'18:00',workout:true,partner:true,cheers:true,summary:true};
 window.__push={
   // 'ready' | 'ios-install' | 'denied' | 'unsupported'
   state(){

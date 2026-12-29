@@ -15,16 +15,17 @@ function openNotify(){
     }else if(st==='denied'){
       h+=`<p class="muted" style="margin:0">ההתראות חסומות לאתר הזה בהגדרות של הטלפון או הדפדפן. אחרי שמאפשרים שם, לחזור לכאן ולהפעיל.</p>`;
     }else if(!pushOn()){
-      h+=`<p class="muted" style="margin:0">מיקה ואלפי ישלחו התראה בימי האימון, וגם כשמישהו מכם מסיים אימון או שולח כיף.</p><button class="go" data-pon="1" ${busy?'disabled':''}>${busy?'מפעילים…':'להפעיל התראות'}</button>`;
+      h+=`<p class="muted" style="margin:0">מיקה ואלפי ישלחו התראה בימי האימון, תזכורת להשלים יום שפוספס, סיכום שבועי במוצאי שבת, וגם כשמישהו מכם מסיים אימון או שולח כיף.</p><button class="go" data-pon="1" ${busy?'disabled':''}>${busy?'מפעילים…':'להפעיל התראות'}</button>`;
     }else{
       const s=ST.push;
       h+=`<div class="nset"><label class="lbl">תזכורת בימי אימון, בשעה
         <select data-ptime="1">${PTIMES.map(t=>`<option ${t===s.time?'selected':''}>${t}</option>`).join('')}</select></label>
         <div class="seg" style="justify-content:center">
-          <button data-ptog="workout" aria-pressed="${!!s.workout}">ימי אימון</button>
+          <button data-ptog="workout" aria-pressed="${!!s.workout}">ימי אימון והשלמות</button>
           <button data-ptog="partner" aria-pressed="${!!s.partner}">אימון של ${esc(partnerName())}</button>
-          <button data-ptog="cheers" aria-pressed="${!!s.cheers}">כיף שקיבלתי</button></div>
-        <div class="muted" style="font-size:14px">אם כבר התאמנת באותו יום, לא תגיע תזכורת. ההתראות יוצאות כל כמה דקות, אז לפעמים הן מאחרות קצת.</div></div>
+          <button data-ptog="cheers" aria-pressed="${!!s.cheers}">כיף שקיבלתי</button>
+          <button data-ptog="summary" aria-pressed="${s.summary!==false}">סיכום שבועי</button></div>
+        <div class="muted" style="font-size:14px">אם כבר התאמנת באותו יום, לא תגיע תזכורת. אם יום אימון פוספס, למחרת באותה שעה תגיע הצעה להשלים. הסיכום השבועי מגיע בשבת ב-20:00. ההתראות יוצאות כל כמה דקות, אז לפעמים הן מאחרות קצת.</div></div>
         <div style="display:flex;gap:8px;width:100%"><button class="btn" data-ptest="1" style="flex:1">התראת בדיקה</button><button class="btn ghost" data-poff="1">לכבות</button></div>`;
     }
     if(msg)h+=`<div class="${msg.ok?'okmsg':'err'}">${esc(msg.t)}</div>`;
@@ -43,7 +44,7 @@ function openNotify(){
       try{ST.push=await P.enable();msg={ok:1,t:'מעולה! ההתראות פועלות.'};ls('pushAsk','done');P.test('מיאו! 🐾','ככה ייראו התזכורות ממיקה ואלפי.').catch(()=>{})}
       catch(err){const c=err&&err.code;msg={t:c==='denied'?'ההתראות נחסמו. אפשר לאפשר אותן בהגדרות של הטלפון.':c==='dismissed'?'לא אושר. אפשר לנסות שוב.':'משהו לא עבד בהפעלה. כדאי לנסות שוב בעוד רגע.'}}
       busy=false;redraw();render();return}
-    if(b.dataset.ptog){const k=b.dataset.ptog;ST.push[k]=!ST.push[k];redraw();try{await P.save({[k]:ST.push[k]})}catch(err){msg={t:'השמירה נכשלה.'};redraw()}return}
+    if(b.dataset.ptog){const k=b.dataset.ptog;ST.push[k]=k==='summary'?ST.push[k]===false:!ST.push[k];redraw();try{await P.save({[k]:ST.push[k]})}catch(err){msg={t:'השמירה נכשלה.'};redraw()}return}
     if(b.dataset.ptest){const ok=await P.test('בדיקה ממיקה 🐾','אם רואים את זה, ההתראות עובדות.').catch(()=>false);msg=ok?{ok:1,t:'נשלחה. היא אמורה להופיע עכשיו.'}:{t:'לא הצלחנו להציג התראה.'};return redraw()}
     if(b.dataset.poff){try{await P.disable();ST.push.on=false;msg={ok:1,t:'ההתראות כבויות.'}}catch(err){msg={t:'השמירה נכשלה.'}}redraw();render();return}
   });

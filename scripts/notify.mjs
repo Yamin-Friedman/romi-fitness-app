@@ -2,8 +2,10 @@
 // Reads the shared Firestore data with a service account (FIREBASE_SERVICE_ACCOUNT, JSON) and
 // keeps what it already sent in notifyState/{uid}, which the app itself can't read or write.
 //
-// Three kinds:  workout day reminder (at the chosen time, skipped if already trained today),
-//               partner logged a workout,  someone sent me a high-five.
+// Kinds:  workout day reminder (at the chosen time, skipped if already trained today);
+//         make-up (morning after a missed training day, same week, goal not met yet);
+//         close the week (Friday, exactly one workout short);
+//         weekly summary (Saturday 20:00);  partner logged a workout;  someone sent me a high-five.
 
 export const LIB = {
   homeA: { name: 'משקולות בבית א׳', min: 30, short: 12 },
@@ -24,6 +26,8 @@ export function localNow(nowMs, tz) {
   const dow = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday);
   return { date: `${p.year}-${p.month}-${p.day}`, minutes: (+p.hour) * 60 + (+p.minute), dow };
 }
+export const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const SUMMARY_AT = 20 * 60; // Saturday 20:00 local
 const hm = t => { const [h, m] = String(t || '18:00').split(':').map(Number); return h * 60 + (m || 0); };
 const first = n => String(n || '').trim().split(/\s+/)[0] || 'השותף';
 
@@ -42,22 +46,47 @@ export function plan(data, nowMs) {
       state[uid] = st;
     }
     const L = localNow(nowMs, s.tz);
-    // 1. workout day reminder
-    const wid = data.routines?.[uid]?.days?.[String(L.dow)];
-    if (s.workout !== false && wid && st.day !== L.date) {
-      const late = L.minutes - hm(s.time);
-      if (late >= 0) {
-        const trained = (data.logs || []).some(l => l.date === L.date && (l.who === uid || (l.with || []).includes(uid)));
-        if (!trained && late <= WINDOW_MIN) {
-          const w = LIB[wid] || { name: 'אימון', min: 30, short: 12 };
-          const mika = L.dow % 2 === 0;
-          messages.push({
-            uid, tag: 'workout-' + L.date,
-            title: `${mika ? 'מיקה' : 'אלפי'} כבר מחכה: היום ${w.name} 🐾`,
-            body: `${w.min} דקות, או גרסה קצרה של ${w.short} דקות אם אין כוח. האימון מוכן באפליקציה.`,
-          });
-        }
-        st.day = L.date; state[uid] = st;
+    // 1. training-day reminders: today's workout, or a make-up / close-the-week nudge, all at the chosen time
+    const days = data.routines?.[uid]?.days || {};
+    const target = Object.keys(days).length || 3;
+    const ws = addDays(L.date, -L.dow), we = addDays(ws, 6);
+    const mine = (data.logs || []).filter(l => l.who === uid);
+    const doneOn = d => mine.some(l => l.date === d) || (data.logs || []).some(l => l.date === d && (l.with || []).includes(uid));
+    const done = new Set(mine.filter(l => l.date >= ws && l.date <= we).map(l => l.date)).size;
+    const late = L.minutes - hm(s.time);
+    if (s.workout !== false && st.day !== L.date && late >= 0) {
+      st.day = L.date; state[uid] = st;
+      const fresh = late <= WINDOW_MIN && !doneOn(L.date);
+      const wid = days[String(L.dow)];
+      const yesterday = addDays(L.date, -1), ywid = days[String((L.dow + 6) % 7)];
+      if (fresh && wid) {
+        const w = LIB[wid] || { name: 'אימון', min: 30, short: 12 };
+        messages.push({ uid, tag: 'workout-' + L.date,
+          title: `${L.dow % 2 === 0 ? 'מיקה' : 'אלפי'} כבר מחכה: היום ${w.name} 🐾`,
+          body: `${w.min} דקות, או גרסה קצרה של ${w.short} דקות אם אין כוח. האימון מוכן באפליקציה.` });
+      } else if (fresh && L.dow !== 0 && ywid && !doneOn(yesterday) && done < target) {
+        const w = LIB[ywid] || { name: 'האימון', short: 12 };
+        messages.push({ uid, tag: 'makeup-' + L.date,
+          title: 'אתמול לא יצא? היום אפשר להשלים 🐾',
+          body: `${w.name} מחכה, או גרסה קצרה של ${w.short} דקות. מיקה ואלפי לא שופטים.` });
+      } else if (fresh && L.dow === 5 && target - done === 1) {
+        messages.push({ uid, tag: 'close-' + L.date,
+          title: 'עוד אימון אחד וסוגרים שבוע מלא 🎉',
+          body: 'גם הליכה קצרה נחשבת. מיקה ואלפי מחזיקים אצבעות.' });
+      }
+    }
+    // weekly summary, Saturday evening
+    if (s.summary !== false && L.dow === 6 && st.summary !== ws && L.minutes >= SUMMARY_AT) {
+      st.summary = ws; state[uid] = st;
+      if (L.minutes - SUMMARY_AT <= WINDOW_MIN) {
+        const partner = Object.keys(data.profiles || {}).find(id => id !== uid);
+        const pdays = partner ? Object.keys(data.routines?.[partner]?.days || {}).length || 3 : 0;
+        const pdone = partner ? new Set((data.logs || []).filter(l => l.who === partner && l.date >= ws && l.date <= we).map(l => l.date)).size : 0;
+        const full = done >= target, pfull = partner && pdone >= pdays;
+        let body = done ? `השבוע: ${done} מתוך ${target} אימונים${full ? ', שבוע מלא ✓' : ''}.` : 'השבוע לא יצא, ומחר מתחיל שבוע חדש.';
+        if (partner) body += ` ${first(data.profiles?.[partner]?.name)}: ${pdone} מתוך ${pdays}.`;
+        if (full && pfull) body += ' שבוע זוגי! 🎉';
+        messages.push({ uid, tag: 'summary-' + ws, title: full ? 'סיכום השבוע: איזה שבוע! 🐾' : 'סיכום השבוע ממיקה ואלפי 🐾', body });
       }
     }
     // 2. partner workouts (not ones done together with me)
@@ -92,7 +121,7 @@ async function main() {
   const { getMessaging } = await import('firebase-admin/messaging');
   initializeApp({ credential: cert(JSON.parse(sa)) });
   const db = getFirestore(), fcm = getMessaging();
-  const now = Date.now(), since = now - 3 * 864e5;
+  const now = Date.now(), since = now - 9 * 864e5; // the whole week, for counting
   const all = async (q) => (await q.get()).docs.map(d => ({ id: d.id, ...d.data() }));
   const byId = arr => Object.fromEntries(arr.map(({ id, ...x }) => [id, x]));
   const [settings, state, routines, logs, cheers, profiles] = await Promise.all([

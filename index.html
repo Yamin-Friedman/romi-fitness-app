@@ -229,6 +229,7 @@ input,select{font:inherit;padding:11px 12px;border:1px solid var(--line);border-
 .okmsg{color:var(--good);font-weight:600}
 ol.steps{text-align:start;margin:0;padding-inline-start:22px;display:grid;gap:8px}
 .nset{display:grid;gap:12px;width:100%}.nset select{margin-inline-start:8px}
+.qrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.qchip{border:1px solid var(--line);background:var(--sunk);color:var(--ink);border-radius:999px;padding:10px 14px;font-weight:700;font-size:16px;display:inline-flex;gap:6px;align-items:center}.qchip svg{width:18px;height:18px}.qchip.ghost{background:transparent;font-weight:600}.qchip:disabled{opacity:.5}.flashrow>.btn{margin-inline-start:auto;flex:none}
 .top{gap:8px}.top h1{flex:1;min-width:0;font-size:clamp(19px,5.6vw,22px)}.top .spacer{display:none}.top .iconbtn{flex:none}
 html,body{overflow-x:hidden}
 </style>
@@ -647,16 +648,17 @@ function openNotify(){
     }else if(st==='denied'){
       h+=`<p class="muted" style="margin:0">ההתראות חסומות לאתר הזה בהגדרות של הטלפון או הדפדפן. אחרי שמאפשרים שם, לחזור לכאן ולהפעיל.</p>`;
     }else if(!pushOn()){
-      h+=`<p class="muted" style="margin:0">מיקה ואלפי ישלחו התראה בימי האימון, וגם כשמישהו מכם מסיים אימון או שולח כיף.</p><button class="go" data-pon="1" ${busy?'disabled':''}>${busy?'מפעילים…':'להפעיל התראות'}</button>`;
+      h+=`<p class="muted" style="margin:0">מיקה ואלפי ישלחו התראה בימי האימון, תזכורת להשלים יום שפוספס, סיכום שבועי במוצאי שבת, וגם כשמישהו מכם מסיים אימון או שולח כיף.</p><button class="go" data-pon="1" ${busy?'disabled':''}>${busy?'מפעילים…':'להפעיל התראות'}</button>`;
     }else{
       const s=ST.push;
       h+=`<div class="nset"><label class="lbl">תזכורת בימי אימון, בשעה
         <select data-ptime="1">${PTIMES.map(t=>`<option ${t===s.time?'selected':''}>${t}</option>`).join('')}</select></label>
         <div class="seg" style="justify-content:center">
-          <button data-ptog="workout" aria-pressed="${!!s.workout}">ימי אימון</button>
+          <button data-ptog="workout" aria-pressed="${!!s.workout}">ימי אימון והשלמות</button>
           <button data-ptog="partner" aria-pressed="${!!s.partner}">אימון של ${esc(partnerName())}</button>
-          <button data-ptog="cheers" aria-pressed="${!!s.cheers}">כיף שקיבלתי</button></div>
-        <div class="muted" style="font-size:14px">אם כבר התאמנת באותו יום, לא תגיע תזכורת. ההתראות יוצאות כל כמה דקות, אז לפעמים הן מאחרות קצת.</div></div>
+          <button data-ptog="cheers" aria-pressed="${!!s.cheers}">כיף שקיבלתי</button>
+          <button data-ptog="summary" aria-pressed="${s.summary!==false}">סיכום שבועי</button></div>
+        <div class="muted" style="font-size:14px">אם כבר התאמנת באותו יום, לא תגיע תזכורת. אם יום אימון פוספס, למחרת באותה שעה תגיע הצעה להשלים. הסיכום השבועי מגיע בשבת ב-20:00. ההתראות יוצאות כל כמה דקות, אז לפעמים הן מאחרות קצת.</div></div>
         <div style="display:flex;gap:8px;width:100%"><button class="btn" data-ptest="1" style="flex:1">התראת בדיקה</button><button class="btn ghost" data-poff="1">לכבות</button></div>`;
     }
     if(msg)h+=`<div class="${msg.ok?'okmsg':'err'}">${esc(msg.t)}</div>`;
@@ -675,13 +677,40 @@ function openNotify(){
       try{ST.push=await P.enable();msg={ok:1,t:'מעולה! ההתראות פועלות.'};ls('pushAsk','done');P.test('מיאו! 🐾','ככה ייראו התזכורות ממיקה ואלפי.').catch(()=>{})}
       catch(err){const c=err&&err.code;msg={t:c==='denied'?'ההתראות נחסמו. אפשר לאפשר אותן בהגדרות של הטלפון.':c==='dismissed'?'לא אושר. אפשר לנסות שוב.':'משהו לא עבד בהפעלה. כדאי לנסות שוב בעוד רגע.'}}
       busy=false;redraw();render();return}
-    if(b.dataset.ptog){const k=b.dataset.ptog;ST.push[k]=!ST.push[k];redraw();try{await P.save({[k]:ST.push[k]})}catch(err){msg={t:'השמירה נכשלה.'};redraw()}return}
+    if(b.dataset.ptog){const k=b.dataset.ptog;ST.push[k]=k==='summary'?ST.push[k]===false:!ST.push[k];redraw();try{await P.save({[k]:ST.push[k]})}catch(err){msg={t:'השמירה נכשלה.'};redraw()}return}
     if(b.dataset.ptest){const ok=await P.test('בדיקה ממיקה 🐾','אם רואים את זה, ההתראות עובדות.').catch(()=>false);msg=ok?{ok:1,t:'נשלחה. היא אמורה להופיע עכשיו.'}:{t:'לא הצלחנו להציג התראה.'};return redraw()}
     if(b.dataset.poff){try{await P.disable();ST.push.on=false;msg={ok:1,t:'ההתראות כבויות.'}}catch(err){msg={t:'השמירה נכשלה.'}}redraw();render();return}
   });
   sheet.addEventListener('change',async e=>{const s=e.target.closest('[data-ptime]');if(!s)return;ST.push.time=s.value;try{await P.save({time:s.value})}catch(err){}});
 }
 function partnerName(){const o=ids().find(x=>x!==ST.me);return o?name(o):'השותף'}
+
+// ---------- quick log: one tap for what this person usually does ----------
+const QUICK_DEFAULT=[{t:'הליכה',m:30},{t:'הליכה',m:45},{t:'חדר כושר',m:45}];
+function quickOpts(P){
+  const score={};const recent=addDays(today(),-21);
+  for(const l of logsOf(P))if(l.workout==='other'&&l.title){const k=l.title+'|'+(l.minutes||30);score[k]=(score[k]||0)+(l.date>=recent?2:1)}
+  const out=Object.entries(score).sort((a,b)=>b[1]-a[1]).map(([k])=>{const i=k.lastIndexOf('|');return {t:k.slice(0,i),m:+k.slice(i+1)}}).slice(0,3);
+  for(const d of QUICK_DEFAULT)if(out.length<3&&!out.some(x=>x.t===d.t&&x.m===d.m))out.push(d);
+  return out;
+}
+function quickCard(P){
+  const loggedToday=doneOn(P,today()).length>0;
+  return `<div class="card quick"><h3>${loggedToday?'עוד משהו היום?':'מה עשית היום?'}</h3><div class="muted">לחיצה אחת רושמת. גם זה נחשב לאימון של היום.</div>
+  <div class="qrow">${quickOpts(P).map(o=>`<button class="qchip" data-act="ql" data-t="${esc(o.t)}" data-m="${o.m}">${paw()} ${esc(o.t)} · ${o.m} דק׳</button>`).join('')}<button class="qchip ghost" data-act="other">משהו אחר…</button></div></div>`;
+}
+async function quickLog(btn){
+  const P=ST.who||ST.me;const t=btn.dataset.t,m=+btn.dataset.m;btn.disabled=true;
+  const before=achievements(P).filter(a=>a.ok).map(a=>a.id);
+  const doc={who:P,date:today(),workout:'other',title:t,minutes:m,feel:0,createdAt:Date.now()};let ref=null;
+  if(await write(async()=>{ref=await ST.db.collection('logs').add(doc)})){
+    const fresh=achievements(P,logsOf(P).concat([doc])).filter(a=>a.ok&&!before.includes(a.id));
+    const sub=`נרשם: ${t} · ${m} דק׳. +1 חטיף לחתולים`;
+    if(fresh.length)flash('הישג חדש: '+fresh.map(a=>a.t).join(', '),sub,true);else flash(sub);
+    if(ST.flash&&ref)ST.flash.undo=ref.id;render();
+  }else btn.disabled=false;
+}
+async function undoQuick(){const id=ST.flash&&ST.flash.undo;if(!id)return;ST.flash.undo=null;if(await write(()=>ST.db.collection('logs').doc(id).delete())){flash('בוטל, לא נרשם.');render()}}
 
 // ---------- render ----------
 const app=document.getElementById('app');
@@ -710,9 +739,9 @@ function homeHTML(){
   h+=`</div>`;
   const st=streak(P);
   h+=`<div class="weekline"><span>השבוע: <b>${done}</b> מתוך <b>${target}</b>${done>=target?' · היעד השבועי הושג':''}</span>${st?`<span><b>${st}</b> ${st===1?'שבוע':'שבועות'} ברצף</span>`:''}</div>`;
-  if(ST.flash)h+=`<div class="card flash${ST.flash.big?' big':''}"><div class="flashrow">${cat(ST.flash.big?'mika':'elphie',ST.flash.big?'cheer':'peekHappy')}<div style="display:grid;gap:2px"><b>${esc(ST.flash.title)}</b>${ST.flash.sub?`<span class="muted">${esc(ST.flash.sub)}</span>`:''}</div></div></div>`;
+  if(ST.flash)h+=`<div class="card flash${ST.flash.big?' big':''}"><div class="flashrow">${cat(ST.flash.big?'mika':'elphie',ST.flash.big?'cheer':'peekHappy')}<div style="display:grid;gap:2px"><b>${esc(ST.flash.title)}</b>${ST.flash.sub?`<span class="muted">${esc(ST.flash.sub)}</span>`:''}</div>${ST.flash.undo?'<button class="btn sm" data-act="undo">ביטול</button>':''}</div></div>`;
   h+=heroHTML(P,t,ws,dow,R,done,target);
-  if(!ST.readOnly)h+=`<div class="card"><div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><h3>עשית משהו אחר?</h3><div class="muted">יוגה, ריקוד, פילאטיס… גם זה נחשב.</div></div><button class="btn primary" data-act="other">לרשום</button></div></div>`;
+  if(!ST.readOnly)h+=quickCard(P);
   if(P===ST.me&&ST.push&&routineOf(P)&&!ST.readOnly&&!pushOn()&&!ls('pushAsk')&&!ST.remindHide)h+=`<div class="card remind"><div class="flashrow">${cat('mika','peek')}<div style="display:grid;gap:2px"><h3>שמיקה תזכיר?</h3><div class="muted">התראה בטלפון בימי האימון, וגם על אימונים של ${esc(partnerName())}.</div></div></div><div style="display:flex;gap:8px"><button class="btn primary" data-act="notify" style="flex:1">להפעיל התראות</button><button class="btn ghost" data-act="remindno">לא עכשיו</button></div></div>`;
   // partner(s) + high-five
   const others=all.filter(id=>id!==P);
@@ -847,6 +876,8 @@ app.addEventListener('click',async e=>{
   else if(a==='remind')openReminder();
   else if(a==='remindno'){ls('pushAsk','skip');ST.remindHide=true;render()}
   else if(a==='notify')openNotify();
+  else if(a==='ql')quickLog(b);
+  else if(a==='undo')undoQuick();
   else if(a==='pet'){const sv=b.querySelector('svg');sv.classList.remove('hop');void sv.getBoundingClientRect();sv.classList.add('hop');const row=b.parentElement;row.querySelector('.petbub')?.remove();const sp=document.createElement('span');sp.className='petbub';sp.textContent=['מיאו!','פררר…','עוד חטיף?','מיאו מיאו'][Math.floor(Math.random()*4)];sp.style.left=(b.offsetLeft+b.offsetWidth/2)+'px';row.appendChild(sp);setTimeout(()=>sp.remove(),1600)}
   else if(a==='swap')openSwap();
   else if(a==='with'){const id=b.dataset.id;r.with=r.with||[];r.with=r.with.includes(id)?r.with.filter(x=>x!==id):r.with.concat([id]);renderRun()}

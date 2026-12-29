@@ -39,8 +39,14 @@ rep("if(ST.dl&&P===ST.me&&Object.keys(D).length){sheet.querySelector('.sheet').i
 rep("if(b.dataset.remind){closeSheet();return openReminder()}", "if(b.dataset.remind){closeSheet();return openNotify()}")
 # the "male" partner wording above is gender-neutral enough in Hebrew? use a noun instead
 rep("וגם כש${esc(partnerName())} מסיים אימון.", "וגם על אימונים של ${esc(partnerName())}.")
+# quick log card replaces "did something else?"
+rep("if(!ST.readOnly)h+=`<div class=\"card\"><div style=\"display:flex;align-items:center;gap:10px\"><div style=\"flex:1\"><h3>עשית משהו אחר?</h3><div class=\"muted\">יוגה, ריקוד, פילאטיס… גם זה נחשב.</div></div><button class=\"btn primary\" data-act=\"other\">לרשום</button></div></div>`;",
+    "if(!ST.readOnly)h+=quickCard(P);")
+rep("${ST.flash.sub?`<span class=\"muted\">${esc(ST.flash.sub)}</span>`:''}</div></div></div>`;",
+    "${ST.flash.sub?`<span class=\"muted\">${esc(ST.flash.sub)}</span>`:''}</div>${ST.flash.undo?'<button class=\"btn sm\" data-act=\"undo\">ביטול</button>':''}</div></div>`;")
+rep("  else if(a==='notify')openNotify();", "  else if(a==='notify')openNotify();\n  else if(a==='ql')quickLog(b);\n  else if(a==='undo')undoQuick();")
 # notifications module
-ui = (ROOT / 'src' / 'notify-ui.js').read_text(encoding='utf8')
+ui = (ROOT / 'src' / 'notify-ui.js').read_text(encoding='utf8') + (ROOT / 'src' / 'quick.js').read_text(encoding='utf8')
 rep('// ---------- render ----------', ui + '// ---------- render ----------')
 
 head, rest = s.split('<style>', 1)
@@ -56,6 +62,7 @@ input,select{font:inherit;padding:11px 12px;border:1px solid var(--line);border-
 .okmsg{color:var(--good);font-weight:600}
 ol.steps{text-align:start;margin:0;padding-inline-start:22px;display:grid;gap:8px}
 .nset{display:grid;gap:12px;width:100%}.nset select{margin-inline-start:8px}
+.qrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.qchip{border:1px solid var(--line);background:var(--sunk);color:var(--ink);border-radius:999px;padding:10px 14px;font-weight:700;font-size:16px;display:inline-flex;gap:6px;align-items:center}.qchip svg{width:18px;height:18px}.qchip.ghost{background:transparent;font-weight:600}.qchip:disabled{opacity:.5}.flashrow>.btn{margin-inline-start:auto;flex:none}
 .top{gap:8px}.top h1{flex:1;min-width:0;font-size:clamp(19px,5.6vw,22px)}.top .spacer{display:none}.top .iconbtn{flex:none}
 html,body{overflow-x:hidden}
 '''
