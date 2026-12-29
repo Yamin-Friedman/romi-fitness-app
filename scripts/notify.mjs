@@ -28,6 +28,34 @@ export function localNow(nowMs, tz) {
 }
 export const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const SUMMARY_AT = 20 * 60; // Saturday 20:00 local
+// many ways to say each thing, picked per person and day so it doesn't feel automatic
+const MSG = {
+  workout: {
+    title: [(c, w) => `${c} כבר מחכה: היום ${w} 🐾`, (c, w) => `היום ${w}! מיקה ואלפי כבר במתיחות 🐾`, (c, w) => `${w} על התוכנית של היום 💪`,
+      (c, w) => `הגיע הזמן: ${w} 🐾`, (c, w) => `מיקה ואלפי מחזיקים אצבעות: ${w} היום`, (c, w) => `תזכורת חתולית: ${w} 🐟`],
+    body: [(w) => `${w.min} דקות, או גרסה קצרה של ${w.short} דקות אם אין כוח. האימון מוכן באפליקציה.`, (w) => `גם הגרסה הקצרה (${w.short} דקות) נחשבת. וחטיף מחכה בקערה.`,
+      (w) => `${w.min} דקות, ואחר כך חטיף למיקה ואלפי. הם כבר מסתכלים על הקערה.`, () => 'האימון כבר מוכן, צריך רק ללחוץ "להתחיל".'],
+  },
+  makeup: {
+    title: ['אתמול לא יצא? היום אפשר להשלים 🐾', 'יום חדש, הזדמנות חדשה 🐾', 'מיקה שמרה את האימון של אתמול 🐾', 'השלמה קטנה, והשבוע חוזר למסלול 🐾'],
+    body: [(w) => `${w.name} מחכה, או גרסה קצרה של ${w.short} דקות. מיקה ואלפי לא שופטים.`, (w) => `אפשר גם רק ${w.short} דקות. כל תנועה נחשבת.`, (w) => `${w.name} מחכה באפליקציה. גם הליכה קצרה נחשבת.`],
+  },
+  close: {
+    title: ['עוד אימון אחד וסוגרים שבוע מלא 🎉', 'שבוע מלא במרחק אימון אחד 🎉', 'מיקה ואלפי מריחים שבוע מלא 🐾'],
+    body: ['גם הליכה קצרה נחשבת. מיקה ואלפי מחזיקים אצבעות.', 'עוד אימון אחד, וזה שבוע מלא. אפשר גם גרסה קצרה.', 'יש זמן עד סוף השבת. אפילו 15 דקות סוגרות את השבוע.'],
+  },
+  partner: {
+    title: [(n) => `אימון חדש של ${n} 🎉`, (n) => `חדשות מ${n} 🎉`, (n) => `עדכון מ${n}: עוד אימון 🐾`],
+    body: [(t) => `${t}. אפשר לשלוח כיף מהאפליקציה.`, (t) => `${t}. כיף קטן ממך ישמח מאוד.`, (t) => `${t}. מיקה ואלפי כבר מחאו כפות.`],
+  },
+  cheer: {
+    title: [(n) => `כיף מ${n} 🐾`, (n) => `🐾 כיף חדש מ${n}`, (n) => `יש לך כיף מ${n}!`],
+    body: ['על האימון שלך. מיקה ואלפי מצטרפים לתשואות.', 'על האימון שלך. גם החתולים גאים.', 'מיקה ואלפי מוחאים כפות 🐾'],
+  },
+  summary: { full: ['סיכום השבוע: איזה שבוע! 🐾', 'שבוע מלא! מיקה ואלפי חוגגים 🎉'], plain: ['סיכום השבוע ממיקה ואלפי 🐾', 'השבוע במבט חתולי 🐾'] },
+};
+export function pick(list, seed) { let h = 5381; for (const ch of String(seed)) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0; return list[h % list.length]; }
+const IMG = wid => /^(homeA|homeB|circuit)$/.test(wid) ? 'weights' : /walk|Walk/.test(wid) ? 'walk' : wid === 'gym' ? 'gym' : 'makeup';
 const hm = t => { const [h, m] = String(t || '18:00').split(':').map(Number); return h * 60 + (m || 0); };
 const first = n => String(n || '').trim().split(/\s+/)[0] || 'השותף';
 
@@ -61,18 +89,17 @@ export function plan(data, nowMs) {
       const yesterday = addDays(L.date, -1), ywid = days[String((L.dow + 6) % 7)];
       if (fresh && wid) {
         const w = LIB[wid] || { name: 'אימון', min: 30, short: 12 };
-        messages.push({ uid, tag: 'workout-' + L.date,
-          title: `${L.dow % 2 === 0 ? 'מיקה' : 'אלפי'} כבר מחכה: היום ${w.name} 🐾`,
-          body: `${w.min} דקות, או גרסה קצרה של ${w.short} דקות אם אין כוח. האימון מוכן באפליקציה.` });
+        const seed = uid + L.date;
+        messages.push({ uid, tag: 'workout-' + L.date, image: IMG(wid),
+          title: pick(MSG.workout.title, seed)(L.dow % 2 === 0 ? 'מיקה' : 'אלפי', w.name),
+          body: pick(MSG.workout.body, seed + 'b')(w) });
       } else if (fresh && L.dow !== 0 && ywid && !doneOn(yesterday) && done < target) {
         const w = LIB[ywid] || { name: 'האימון', short: 12 };
-        messages.push({ uid, tag: 'makeup-' + L.date,
-          title: 'אתמול לא יצא? היום אפשר להשלים 🐾',
-          body: `${w.name} מחכה, או גרסה קצרה של ${w.short} דקות. מיקה ואלפי לא שופטים.` });
+        messages.push({ uid, tag: 'makeup-' + L.date, image: 'makeup',
+          title: pick(MSG.makeup.title, uid + L.date), body: pick(MSG.makeup.body, uid + L.date + 'b')(w) });
       } else if (fresh && L.dow === 5 && target - done === 1) {
-        messages.push({ uid, tag: 'close-' + L.date,
-          title: 'עוד אימון אחד וסוגרים שבוע מלא 🎉',
-          body: 'גם הליכה קצרה נחשבת. מיקה ואלפי מחזיקים אצבעות.' });
+        messages.push({ uid, tag: 'close-' + L.date, image: 'close',
+          title: pick(MSG.close.title, uid + L.date), body: pick(MSG.close.body, uid + L.date + 'b') });
       }
     }
     // weekly summary, Saturday evening
@@ -86,7 +113,7 @@ export function plan(data, nowMs) {
         let body = done ? `השבוע: ${done} מתוך ${target} אימונים${full ? ', שבוע מלא ✓' : ''}.` : 'השבוע לא יצא, ומחר מתחיל שבוע חדש.';
         if (partner) body += ` ${first(data.profiles?.[partner]?.name)}: ${pdone} מתוך ${pdays}.`;
         if (full && pfull) body += ' שבוע זוגי! 🎉';
-        messages.push({ uid, tag: 'summary-' + ws, title: full ? 'סיכום השבוע: איזה שבוע! 🐾' : 'סיכום השבוע ממיקה ואלפי 🐾', body });
+        messages.push({ uid, tag: 'summary-' + ws, image: 'summary', title: pick(full ? MSG.summary.full : MSG.summary.plain, uid + ws), body });
       }
     }
     // 2. partner workouts (not ones done together with me)
@@ -95,18 +122,18 @@ export function plan(data, nowMs) {
       const maxAt = Math.max(prev.logsAt || 0, ...(data.logs || []).map(l => l.createdAt || 0));
       if (maxAt !== (prev.logsAt || 0)) { st.logsAt = maxAt; state[uid] = st; }
       if (s.partner !== false) for (const l of fresh.slice(-3)) messages.push({
-        uid, tag: 'log-' + l.id,
-        title: `אימון חדש של ${first(data.profiles?.[l.who]?.name)} 🎉`,
-        body: `${l.title || 'אימון'}${l.minutes ? ` · ${l.minutes} דק׳` : ''}. אפשר לשלוח כיף מהאפליקציה.`,
+        uid, tag: 'log-' + l.id, image: 'partner',
+        title: pick(MSG.partner.title, l.id)(first(data.profiles?.[l.who]?.name)),
+        body: pick(MSG.partner.body, l.id + 'b')(`${l.title || 'אימון'}${l.minutes ? ` · ${l.minutes} דק׳` : ''}`),
       });
       // 3. high-fives to me
       const mine = (data.cheers || []).filter(c => c.to === uid && (c.at || 0) > (prev.cheersAt || 0));
       const maxC = Math.max(prev.cheersAt || 0, ...mine.map(c => c.at || 0));
       if (maxC !== (prev.cheersAt || 0)) { st.cheersAt = maxC; state[uid] = st; }
       if (s.cheers !== false) for (const c of mine.slice(-3)) messages.push({
-        uid, tag: 'cheer-' + c.id,
-        title: `כיף מ${first(data.profiles?.[c.from]?.name)} 🐾`,
-        body: 'על האימון שלך. מיקה ואלפי מצטרפים לתשואות.',
+        uid, tag: 'cheer-' + c.id, image: 'cheer',
+        title: pick(MSG.cheer.title, c.id)(first(data.profiles?.[c.from]?.name)),
+        body: pick(MSG.cheer.body, c.id + 'b'),
       });
     }
   }
@@ -135,7 +162,7 @@ async function main() {
   for (const m of out.messages) {
     for (const token of S[m.uid].tokens) {
       try {
-        await fcm.send({ token, data: { title: m.title, body: m.body, tag: m.tag, url: APP_URL }, webpush: { headers: { Urgency: 'high', TTL: '21600' }, fcmOptions: { link: APP_URL } } });
+        await fcm.send({ token, data: { title: m.title, body: m.body, tag: m.tag, url: APP_URL, ...(m.image ? { image: APP_URL + 'notif/' + m.image + '.png' } : {}) }, webpush: { headers: { Urgency: 'high', TTL: '21600' }, fcmOptions: { link: APP_URL } } });
         sent++;
       } catch (e) {
         const code = e?.errorInfo?.code || e?.code || '';

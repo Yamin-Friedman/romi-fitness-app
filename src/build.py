@@ -43,7 +43,7 @@ rep("${ST.flash.sub?`<span class=\"muted\">${esc(ST.flash.sub)}</span>`:''}</div
     "${ST.flash.sub?`<span class=\"muted\">${esc(ST.flash.sub)}</span>`:''}</div>${ST.flash.undo?'<button class=\"btn sm\" data-act=\"undo\">ביטול</button>':''}</div></div>`;")
 rep("  else if(a==='notify')openNotify();", "  else if(a==='notify')openNotify();\n  else if(a==='ql')quickLog(b);\n  else if(a==='undo')undoQuick();")
 # notifications module
-ui = ''.join((ROOT / 'src' / f).read_text(encoding='utf8') for f in ('art.js', 'notify-ui.js', 'quick.js'))
+ui = ''.join((ROOT / 'src' / f).read_text(encoding='utf8') for f in ('art.js', 'room.js', 'quest.js', 'story.js', 'fx.js', 'notify-ui.js', 'quick.js'))
 rep('// ---------- render ----------', ui + '// ---------- render ----------')
 
 head, rest = s.split('<style>', 1)

@@ -75,7 +75,7 @@ window.__push={
   },
   async disable(){await this.save({on:false})},
   // Shows a notification straight from this phone, to confirm the permission and the look.
-  async test(title,body){const reg=await swReady;if(!reg)return false;await reg.showNotification(title,{body,icon:'icons/icon-192.png',badge:'icons/badge-96.png',lang:'he',dir:'rtl',tag:'test'});return true},
+  async test(title,body){const reg=await swReady;if(!reg)return false;await reg.showNotification(title,{body,icon:'icons/icon-192.png',badge:'icons/badge-96.png',image:'notif/weights.png',lang:'he',dir:'rtl',tag:'test'});return true},
   signOut:()=>auth.signOut().then(()=>location.reload())
 };
 // keep this phone's token fresh (tokens rotate); runs quietly after start

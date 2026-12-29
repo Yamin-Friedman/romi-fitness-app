@@ -24,50 +24,6 @@ function walkCat(who,acc,leash){
 // put a cat svg inside another svg at (x,y) sized (w,h), bottom-aligned
 function place(svg,x,y,w,h,extra){return `<g class="placed" ${extra||''}>`+svg.replace('<svg class="cat',`<svg x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet" class="cat`)+'</g>'}
 
-// The cats' room: Elphie on the couch, Mika in the open drawer (like in the photos).
-function scene(P,o,mood){
-  const mikaEyes=mood.m==='sitHappy'?'peekHappy':'peek';
-  const elphieSleeps=mood.e==='sitSleepy';
-  // prizes that don't fit a peeking cat go on the shelf
-  const shelf=[];if(o.acc.mika.includes('db'))shelf.push('db');if(o.acc.mika.includes('medal'))shelf.push('medal');if(o.acc.elphie.includes('medal'))shelf.push('medal2');
-  const mikaAcc=o.acc.mika.filter(a=>!['db','medal'].includes(a));
-  let s=`<rect x="0" y="0" width="340" height="160" fill="var(--sc-wall)"/><rect x="0" y="158" width="340" height="40" fill="var(--sc-floor)"/><rect x="0" y="154" width="340" height="6" fill="var(--sc-base)"/>`;
-  // window
-  s+=`<g><rect x="146" y="16" width="62" height="58" rx="6" fill="var(--sc-sky)" stroke="var(--sc-wood)" stroke-width="5"/><path d="M177 18 L177 72 M148 45 L206 45" stroke="var(--sc-wood)" stroke-width="3.5"/><circle cx="194" cy="30" r="6" fill="var(--sc-sun)"/><path d="M152 64 Q160 56 168 62 Q174 58 180 63" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".8"/></g>`;
-  // shelf with a plant and any trophies
-  s+=`<rect x="26" y="48" width="96" height="6" rx="2" fill="var(--sc-wood)"/><path d="M34 54 L38 62 M114 54 L110 62" stroke="var(--sc-wood)" stroke-width="3"/>`;
-  s+=`<g transform="translate(40 30)"><path d="M-6 6 L6 6 L4 18 L-4 18 Z" fill="var(--prop)" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"/><path d="M0 6 Q-10 -4 -8 -10 Q-2 -6 0 6 Q2 -10 8 -12 Q8 -2 0 6" fill="#6FB46F" stroke="${OL}" stroke-width="1.4" stroke-linejoin="round"/></g>`;
-  let sx=62;for(const it of shelf){
-    if(it==='db')s+=`<g transform="translate(${sx} 42)"><line x1="0" y1="0" x2="14" y2="0" stroke="${OL}" stroke-width="2.5"/><rect x="-3" y="-5" width="6" height="10" rx="2" fill="var(--prop)" stroke="${OL}" stroke-width="1.8"/><rect x="11" y="-5" width="6" height="10" rx="2" fill="var(--prop)" stroke="${OL}" stroke-width="1.8"/></g>`;
-    else s+=`<g transform="translate(${sx+6} 36)"><path d="M-5 -8 L0 2 L5 -8" fill="none" stroke="${it==='medal'?'#E0474C':'#4A6FD0'}" stroke-width="3.5"/><circle cx="0" cy="6" r="6" fill="#F6C945" stroke="${OL}" stroke-width="1.8"/></g>`;
-    sx+=22}
-  // couch
-  s+=`<ellipse cx="96" cy="168" rx="92" ry="9" fill="var(--sc-rug)"/>`;
-  s+=`<rect x="22" y="92" width="148" height="44" rx="14" fill="var(--sc-couch)" stroke="${OL}" stroke-width="2.5"/>`;
-  s+=`<rect x="28" y="124" width="136" height="26" rx="8" fill="var(--sc-couch2)" stroke="${OL}" stroke-width="2.5"/><path d="M96 126 L96 148" stroke="${OL}" stroke-width="2" opacity=".5"/>`;
-  s+=`<rect x="10" y="108" width="26" height="44" rx="11" fill="var(--sc-couch)" stroke="${OL}" stroke-width="2.5"/><rect x="156" y="108" width="26" height="44" rx="11" fill="var(--sc-couch)" stroke="${OL}" stroke-width="2.5"/>`;
-  s+=`<path d="M22 152 L20 160 M170 152 L172 160" stroke="${OL}" stroke-width="4" stroke-linecap="round"/>`;
-  // Elphie on the cushion
-  s+=elphieSleeps?place(cat('elphie','sleep','',null),48,82,96,52,'data-who="elphie"'):place(cat('elphie',mood.e,'',null,o.acc.elphie),58,62,74,66,'data-who="elphie"');
-  // dresser with the top drawer pulled out, Mika inside
-  s+=`<rect x="226" y="64" width="98" height="8" rx="3" fill="var(--sc-wood2)" stroke="${OL}" stroke-width="2.2"/>`;
-  s+=`<rect x="230" y="72" width="90" height="84" fill="var(--sc-wood)" stroke="${OL}" stroke-width="2.2"/>`;
-  s+=`<rect x="238" y="80" width="74" height="26" rx="2" fill="#2A1A12" opacity=".75"/>`;
-  s+=`<rect x="238" y="122" width="74" height="26" rx="3" fill="var(--sc-wood2)" stroke="${OL}" stroke-width="2"/><circle cx="275" cy="135" r="3" fill="${OL}"/>`;
-  s+=`<path d="M238 106 L230 116 M312 106 L320 116" stroke="${OL}" stroke-width="2.2"/><path d="M238 80 L238 106 L230 116 L230 92 Z M312 80 L312 106 L320 116 L320 92 Z" fill="var(--sc-wood2)" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`;
-  s+=place(cat('mika',mikaEyes,'',null,mikaAcc),236,50,78,70,'data-who="mika"');
-  s+=`<rect x="226" y="113" width="98" height="30" rx="3" fill="var(--sc-wood2)" stroke="${OL}" stroke-width="2.4"/><circle cx="275" cy="128" r="3.4" fill="${OL}"/>`;
-  s+=`<path d="M232 156 L232 162 M318 156 L318 162" stroke="${OL}" stroke-width="4" stroke-linecap="round"/>`;
-  // treat bowl
-  const left=treatsLeft(P);
-  s+=`<g class="bowl${left?' full':''}" transform="translate(${BOWL.x} ${BOWL.y}) scale(1.6)">`;
-  for(let k=0;k<Math.min(left,3);k++)s+=`<g class="bfish" style="animation-delay:${-k*.4}s"><g transform="translate(${[-6,5,-1][k]} ${[-9,-10,-14][k]}) rotate(${[-30,25,-80][k]})">${FISH_PATH}</g></g>`;
-  s+=`<path d="M-14 -6 L14 -6 L10 4 L-10 4 Z" fill="var(--c2)" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`;
-  if(left>3)s+=`<g transform="translate(15 -12)"><circle r="7" fill="var(--accent)" stroke="${OL}" stroke-width="1.4"/><text y="3.2" text-anchor="middle" style="font:700 8.5px var(--f-body);fill:var(--on-accent)">${left>99?'99':left}</text></g>`;
-  s+='</g>';
-  return `<svg class="scene" viewBox="0 0 340 180" role="img" aria-label="מיקה במגירה ואלפי על הספה">${s}</svg>`;
-}
-
 // A picture for the day's workout, shown in the big card.
 function heroArt(kind){
   const two=(a,b)=>`<div class="heroart two">${a}${b}</div>`;
@@ -100,9 +56,9 @@ function icon(n){return `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke
 
 
 // ---------- feeding: each logged workout leaves a fish in the bowl; tapping the bowl feeds a cat ----------
-const BOWL={x:200,y:163};
+const BOWL={x:210,y:176};
 const FISH_PATH=`<path d="M-8 0 Q-3 -5 3 -3 L8 -6 L7 0 L8 6 L3 3 Q-3 5 -8 0 Z" fill="var(--c2)" stroke="${OL}" stroke-width="1.2" stroke-linejoin="round"/><circle cx="-4.5" cy="-.6" r=".9" fill="${OL}"/>`;
-const FEED_AT={mika:{x:275,y:96},elphie:{x:95,y:104}};
+const FEED_AT={mika:{x:275,y:96},elphie:{x:95,y:110}};
 const YUM=['ממממ!','יאמי!','עוד אחד?','תודה!','פררר…'];
 function treatsLeft(P){return Math.max(0,logsOf(P).length-(+(ST.routines[P]&&ST.routines[P].fed)||0))}
 let feeding=false;
@@ -119,6 +75,7 @@ async function feed(btn){
     await f.animate([{transform:`translate(${BOWL.x}px,${BOWL.y-8}px) rotate(0deg)`},{transform:`translate(${BOWL.x+dx/2}px,${Math.min(BOWL.y,to.y)-60}px) rotate(${dx>0?200:-200}deg)`,offset:.5},{transform:`translate(${to.x}px,${to.y}px) rotate(${dx>0?380:-380}deg) scale(.4)`}],{duration:650,easing:'ease-in-out'}).finished.catch(()=>{});
     f.remove();
   }
+  crunch();buzz([12,40,12]);
   const c=svg.querySelector(`[data-who="${who}"]`);if(c){c.classList.remove('hop');void c.getBoundingClientRect();c.classList.add('hop')}
   const hit=wrap.querySelector(`.pethit[data-who="${who}"]`);wrap.querySelector('.petbub')?.remove();
   if(hit){const sp=document.createElement('span');sp.className='petbub';sp.textContent=YUM[Math.floor(Math.random()*YUM.length)];sp.style.left=(hit.offsetLeft+hit.offsetWidth/2)+'px';sp.style.top=(hit.offsetTop-6)+'px';wrap.appendChild(sp)}
@@ -129,4 +86,4 @@ async function feed(btn){
   setTimeout(()=>{feeding=false;const keep=wrap.querySelector('.petbub');render();const w2=document.querySelector('.sceneWrap');if(keep&&w2){w2.appendChild(keep);setTimeout(()=>keep.remove(),900)}},reduce?300:1000);
 }
 function treatsLine(P){const left=treatsLeft(P);const mine=P===ST.me&&!ST.readOnly;
-  return `<div class="treatsLeft muted">${left?(mine?`${left===1?'חטיף אחד מחכה':left+' חטיפים מחכים'} בקערה. לחיצה על הקערה מאכילה.`:`${left===1?'חטיף אחד':left+' חטיפים'} בקערה.`):'הקערה ריקה. האימון הבא ימלא אותה.'}</div>`}
+  return `<div class="treatsLeft muted">${left?(mine?`${left===1?'חטיף אחד מחכה':left+' חטיפים מחכים'} בקערה. לחיצה על הקערה מאכילה.`:`${left===1?'חטיף אחד':left+' חטיפים'} בקערה.`):'הקערה ריקה. האימון הבא ימלא אותה.'}${(()=>{const nx=nextRoomItem(P);return nx?`<br>הדבר הבא לחדר: <b>${esc(nx.t)}</b>, עוד ${nx.left===1?'חטיף אחד':nx.left+' חטיפים'} שהחתולים אוכלים.`:''})()}</div>`}

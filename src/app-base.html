@@ -434,8 +434,8 @@ function catTail(c,d,who,origin){let s=`<g class="tail" style="transform-origin:
 function cat(who,pose,cls,label,acc){
   const c=CAT[who];let s='',vb='0 6 120 117';
   if(pose==='face'){vb='22 8 76 74';s=catHead(who,'open')}
-  else if(pose==='peek'||pose==='peekHappy'){vb='14 6 92 82';const happy=pose==='peekHappy';
-    s=catHead(who,happy?'happy':'open',happy?'open':'')+[46,74].map(x=>`<ellipse cx="${x}" cy="80" rx="9" ry="6.5" fill="${c.base}" stroke="${OL}" stroke-width="2.5"/><path d="M${x-3} 77 L${x-3} 81 M${x+3} 77 L${x+3} 81" stroke="${OL}" stroke-width="1.2" opacity=".6"/>`).join('')}
+  else if(pose==='peek'||pose==='peekHappy'||pose==='peekSleepy'){vb='14 6 92 82';const happy=pose==='peekHappy';
+    s=catHead(who,happy?'happy':pose==='peekSleepy'?'closed':'open',happy?'open':'')+[46,74].map(x=>`<ellipse cx="${x}" cy="80" rx="9" ry="6.5" fill="${c.base}" stroke="${OL}" stroke-width="2.5"/><path d="M${x-3} 77 L${x-3} 81 M${x+3} 77 L${x+3} 81" stroke="${OL}" stroke-width="1.2" opacity=".6"/>`).join('')}
   else if(pose==='sleep'){vb='4 30 116 86';const id='cb'+(++catN);const shape='<ellipse cx="66" cy="84" rx="44" ry="25"/>';
     s=`<ellipse cx="66" cy="84" rx="44" ry="25" fill="${c.base}"/><clipPath id="${id}">${shape}</clipPath><g clip-path="url(#${id})">`;
     if(who==='mika')s+=`<ellipse cx="88" cy="70" rx="22" ry="15" fill="#F0974A"/><ellipse cx="64" cy="64" rx="15" ry="9" fill="#2D2420"/><ellipse cx="104" cy="88" rx="9" ry="10" fill="#2D2420"/>`;
@@ -544,7 +544,7 @@ function outfits(P){const A=achievements(P);const ok=new Set(A.filter(a=>a.ok).m
   const nx=list.find(x=>!ok.has(x.a));return {acc,next:nx,nextA:nx&&A.find(a=>a.id===nx.a)}}
 function catsCard(P){const o=outfits(P);const mood=MOOD[moodOf(P)];const treats=logsOf(P).length;
   const hop=ST.flash&&Date.now()-(ST.flash.at||0)<1500?' hopnow':'';
-  return `<div class="card catscard"><h3>מיקה ואלפי</h3><div class="sceneWrap${hop}">${scene(P,o,mood)}<button class="pethit" data-act="pet2" data-who="elphie" style="left:14%;top:30%;width:34%;height:48%" aria-label="ללטף את אלפי"></button><button class="pethit" data-act="pet2" data-who="mika" style="left:68%;top:26%;width:28%;height:42%" aria-label="ללטף את מיקה"></button>${P===ST.me&&!ST.readOnly&&treatsLeft(P)?'<button class="pethit feedhit" data-act="feed" style="left:51%;top:76%;width:16%;height:22%" aria-label="להאכיל את החתולים"></button>':''}</div>${treatsLine(P)}
+  return `<div class="card catscard"><h3>מיקה ואלפי</h3><div class="sceneWrap${hop}">${scene(P,o,mood)}<button class="pethit" data-act="pet2" data-who="elphie" style="left:14%;top:30%;width:34%;height:48%" aria-label="ללטף את אלפי"></button><button class="pethit" data-act="pet2" data-who="mika" style="left:68%;top:26%;width:28%;height:42%" aria-label="ללטף את מיקה"></button>${P===ST.me&&!ST.readOnly&&treatsLeft(P)?'<button class="pethit feedhit" data-act="feed" style="left:54%;top:79%;width:15%;height:19%" aria-label="להאכיל את החתולים"></button>':''}</div>${treatsLine(P)}
   <div class="moodline">${esc(mood.line)}</div>
   <div class="treats">${fish()}<span><b>${treats}</b> ${treats===1?'חטיף':'חטיפים'}</span><span class="muted">· כל אימון הוא חטיף לחתולים</span></div>
   ${o.next?`<div class="nextprize">הפרס הבא: <b>${esc(o.next.t)}</b>, על ${esc(o.nextA.t)}${o.nextA.left>0?` (עוד ${o.nextA.left})`:''}</div>`:`<div class="nextprize">כל הפרסים נפתחו!</div>`}</div>`}
@@ -636,6 +636,7 @@ function homeHTML(){
   const st=streak(P);
   h+=`<div class="weekline"><span>השבוע: <b>${done}</b> מתוך <b>${target}</b>${done>=target?' · היעד השבועי הושג':''}</span>${st?`<span><b>${st}</b> ${st===1?'שבוע':'שבועות'} ברצף</span>`:''}</div>`;
   if(ST.flash)h+=`<div class="card flash${ST.flash.big?' big':''}"><div class="flashrow">${cat(ST.flash.big?'mika':'elphie',ST.flash.big?'cheer':'peekHappy')}<div style="display:grid;gap:2px"><b>${esc(ST.flash.title)}</b>${ST.flash.sub?`<span class="muted">${esc(ST.flash.sub)}</span>`:''}</div></div></div>`;
+  if(tab==='today')h+=storyCard(P);
   h+=heroHTML(P,t,ws,dow,R,done,target);
   if(!ST.readOnly)h+=`<div class="card"><div style="display:flex;align-items:center;gap:10px"><div style="flex:1"><h3>עשית משהו אחר?</h3><div class="muted">יוגה, ריקוד, פילאטיס… גם זה נחשב.</div></div><button class="btn primary" data-act="other">לרשום</button></div></div>`;
   if(P===ST.me&&ST.dl&&routineOf(P)&&!ST.readOnly&&!ls('icsDone')&&!ST.remindHide)h+=`<div class="card remind"><div class="flashrow">${cat('mika','peek')}<div style="display:grid;gap:2px"><h3>שמיקה תזכיר?</h3><div class="muted">להוסיף את ימי האימון ליומן בטלפון, עם התראה.</div></div></div><div style="display:flex;gap:8px"><button class="btn primary" data-act="remind" style="flex:1">להוסיף ליומן</button><button class="btn ghost" data-act="remindno">לא עכשיו</button></div></div>`;
@@ -650,13 +651,13 @@ function homeHTML(){
     if(all.length>1){const cw=coupleWeek(ws),cc=coupleCount(),both=all.length===2?'שניכם':'כולם';
       h+=`<div class="couple${cw?' on':''}">${cw?cat('mika','sitHappy','',null,['hearts'])+cat('elphie','sitHappy','',null,['hearts']):paw()}<div style="display:grid;gap:2px"><b>${cw?'שבוע זוגי!':'שבוע זוגי'}</b><span class="muted">${cw?both+' הגעתם ליעד השבוע.':'כש'+both+' מגיעים ליעד באותו שבוע, זה שבוע זוגי.'}${cc?` עד עכשיו: ${cc}.`:''}</span></div></div>`}
     h+=`</div>`}
-  if(tab==='today'){h+=catsCard(P);return h}
+  if(tab==='today'){h+=questCard()+catsCard(P);return h}
   // ---- progress tab ----
   h=h.slice(0,h.indexOf('<nav class="tabs"'))+h.slice(h.indexOf('</nav>')+6,h.indexOf('<div class="week"'));
   h+=`<nav class="tabs" aria-label="מסכים"><button data-act="tab" data-tab="today" aria-pressed="false">${icon('today')}<span>היום</span></button><button data-act="tab" data-tab="progress" aria-pressed="true">${icon('progress')}<span>ההתקדמות</span></button></nav>`;
   h+=`<div class="weekline"><span>השבוע: <b>${done}</b> מתוך <b>${target}</b>${done>=target?' · היעד השבועי הושג':''}</span>${st?`<span><b>${st}</b> ${st===1?'שבוע':'שבועות'} ברצף</span>`:''}</div>`;
   if(!logsOf(P).length)h+=`<div class="card empty-prog"><div class="flashrow">${cat('elphie','sitSleepy')}<div><h3>עוד אין מה להראות</h3><div class="muted">אחרי האימון הראשון יופיעו כאן סיכומים, הישגים והיסטוריה.</div></div></div></div>`;
-  if(logsOf(P).length){h+=monthCard(P);const A=achievements(P);const got=A.filter(a=>a.ok);const next=A.find(a=>!a.ok);
+  if(logsOf(P).length){h+=storyLinks(P)+monthCard(P);const A=achievements(P);const got=A.filter(a=>a.ok);const next=A.find(a=>!a.ok);
     h+=`<div class="card"><h3>הישגים</h3><div class="badges">${got.map(a=>`<span class="badge">★ ${esc(a.t)}</span>`).join('')}${next?`<span class="badge locked">הבא: ${esc(next.t)}${next.left>0?` (עוד ${next.left})`:''}</span>`:''}</div></div>`;
     const wks=[];for(let i=7;i>=0;i--){const w=addDays(ws,-7*i);wks.push({w,n:weekDone(P,w)})}
     h+=`<div class="card"><h3>8 השבועות האחרונים</h3><div class="weeks">${wks.map(x=>`<div class="wk"><span class="${x.n>=target?'met':x.n?'part':''}" title="שבוע ${dm(x.w)}: ${x.n} אימונים">${x.n||''}</span>${dm(x.w)}</div>`).join('')}</div><div class="muted">משבצת מלאה: היעד השבועי הושג (${target} אימונים).</div></div>`;
@@ -775,10 +776,11 @@ app.addEventListener('click',async e=>{
   else if(a==='guide')openGuide(0);
   else if(a==='remind')openReminder();
   else if(a==='remindno'){ls('icsDone','skip');ST.remindHide=true;render()}
-  else if(a==='tab'){ST.tab=b.dataset.tab;render();scrollTo(0,0)}
+  else if(a==='tab'){if(b.dataset.tab!==(ST.tab||'today'))switchTab(b.dataset.tab)}
   else if(a==='histall'){ST.histAll=true;render()}
   else if(a==='feed')feed(b);
-  else if(a==='pet2'){const w=b.parentElement;const sv=w.querySelector('.scene [data-who="'+b.dataset.who+'"]');if(sv){sv.classList.remove('hop');void sv.getBoundingClientRect();sv.classList.add('hop')}w.querySelector('.petbub')?.remove();const sp=document.createElement('span');sp.className='petbub';sp.textContent=['מיאו!','פררר…','עוד חטיף?','מיאו מיאו'][Math.floor(Math.random()*4)];sp.style.left=(b.offsetLeft+b.offsetWidth/2)+'px';sp.style.top=(b.offsetTop-6)+'px';w.appendChild(sp);setTimeout(()=>sp.remove(),1600)}
+  else if(a==='story'){ls('storySeen',monthKey(+b.dataset.y,+b.dataset.m));openStory(ST.who||ST.me,+b.dataset.y,+b.dataset.m);render()}
+  else if(a==='pet2'){purr();buzz(15);const w=b.parentElement;const sv=w.querySelector('.scene [data-who="'+b.dataset.who+'"]');if(sv){sv.classList.remove('hop');void sv.getBoundingClientRect();sv.classList.add('hop')}w.querySelector('.petbub')?.remove();const sp=document.createElement('span');sp.className='petbub';sp.textContent=['מיאו!','פררר…','עוד חטיף?','מיאו מיאו'][Math.floor(Math.random()*4)];sp.style.left=(b.offsetLeft+b.offsetWidth/2)+'px';sp.style.top=(b.offsetTop-6)+'px';w.appendChild(sp);setTimeout(()=>sp.remove(),1600)}
   else if(a==='pet'){const sv=b.querySelector('svg');sv.classList.remove('hop');void sv.getBoundingClientRect();sv.classList.add('hop');const row=b.parentElement;row.querySelector('.petbub')?.remove();const sp=document.createElement('span');sp.className='petbub';sp.textContent=['מיאו!','פררר…','עוד חטיף?','מיאו מיאו'][Math.floor(Math.random()*4)];sp.style.left=(b.offsetLeft+b.offsetWidth/2)+'px';row.appendChild(sp);setTimeout(()=>sp.remove(),1600)}
   else if(a==='swap')openSwap();
   else if(a==='with'){const id=b.dataset.id;r.with=r.with||[];r.with=r.with.includes(id)?r.with.filter(x=>x!==id):r.with.concat([id]);renderRun()}

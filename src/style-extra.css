@@ -69,3 +69,48 @@
 }
 
 .beatwarn{display:grid;gap:2px;text-align:start;border:2px solid var(--danger);font:inherit;color:inherit}.beat.bad{color:var(--danger);font-weight:700}
+
+/* room details */
+@media (prefers-reduced-motion:no-preference){
+  .scene .star{animation:twinkle 2.4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+  .scene .bulb{animation:twinkle 3s ease-in-out infinite}
+  .scene .rain path{animation:rain .9s linear infinite}@keyframes rain{from{transform:translateY(-6px);opacity:0}30%{opacity:1}to{transform:translateY(8px);opacity:0}}
+  .scene .zz text{animation:zz 3s ease-in-out infinite}@keyframes zz{50%{transform:translateY(-3px);opacity:.4}}
+}
+/* shared quest */
+.quest .qhead{display:flex;gap:12px;align-items:center}.quest .qhead .cat,.qicon{width:56px;flex:none}
+.qbar{display:flex;height:14px;border-radius:8px;background:var(--sunk);overflow:hidden;gap:2px}
+.qbar i{display:block;height:100%;border-radius:8px;transition:width .6s ease}
+.qfoot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px}
+.qlegend{display:flex;gap:12px}.qlegend span{display:inline-flex;align-items:center;gap:5px}.qlegend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.quest.won{border-color:var(--glow);border-width:2px}
+
+/* monthly story */
+.storycard{display:flex;gap:12px;align-items:center;border:2px solid var(--glow);font:inherit;color:inherit;text-align:start;background:var(--surface)}
+.st-mini .cat{width:54px}
+.story{position:fixed;inset:0;z-index:80;direction:rtl;color:#2A1508;user-select:none;-webkit-user-select:none}
+.st-slide{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:10px;padding:70px 24px calc(40px + env(safe-area-inset-bottom,0px));text-align:center;overflow:hidden}
+.st-slide.bg1{background:linear-gradient(160deg,#F7995A,#F27BA0)}.st-slide.bg2{background:linear-gradient(160deg,#FFD45C,#F7995A)}
+.st-slide.bg3{background:linear-gradient(160deg,#9ED4F2,#7FD1C3)}.st-slide.bg4{background:linear-gradient(160deg,#C9B6F2,#F27BA0)}
+.st-slide.bg5{background:linear-gradient(160deg,#F27BA0,#FFB3C7)}.st-slide.bg6{background:linear-gradient(160deg,#FFE7A3,#FCE6D2)}
+.st-bars{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));inset-inline:14px;display:flex;gap:4px;z-index:2}
+.st-bars i{flex:1;height:4px;border-radius:2px;background:rgba(42,21,8,.2);overflow:hidden}.st-bars i b{display:block;height:100%;width:0;background:#2A1508}
+.st-bars i.done b{width:100%}.st-bars i.on b{width:100%;animation:stbar 6s linear}@keyframes stbar{from{width:0}}
+.st-x{position:absolute;top:calc(22px + env(safe-area-inset-top,0px));left:12px;z-index:3;border:0;background:rgba(255,255,255,.5);border-radius:50%;width:38px;height:38px;font-size:18px;color:#2A1508}
+.st-k{font-size:20px;font-weight:700;opacity:.8}
+.st-big{font-family:var(--f-display);font-size:min(30vw,140px);line-height:1}.st-big.sm{font-size:min(14vw,64px)}
+.st-t{font-size:22px;font-weight:700;max-width:420px;text-wrap:balance}.st-sub{font-size:18px;opacity:.85}
+.st-art{display:flex;justify-content:center}.st-art .cat{width:min(36vw,150px)}.st-art.one .heroart{width:min(50vw,200px)!important;margin:0}.st-art.one .heroart.two{display:flex}
+.st-room{width:min(100%,420px)}.st-room .scene{border:0}
+.st-card{width:min(78vw,380px)}.sharesvg{width:100%;height:auto;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.st-actions{display:grid;gap:8px;width:min(78vw,380px)}
+@media (prefers-reduced-motion:no-preference){.st-slide>*{animation:stin .5s ease-out both}.st-slide>*:nth-child(2){animation-delay:.08s}.st-slide>*:nth-child(3){animation-delay:.16s}.st-slide>*:nth-child(4){animation-delay:.24s}@keyframes stin{from{opacity:0;transform:translateY(14px)}}}
+@media (prefers-reduced-motion:reduce){.st-bars i.on b{animation:none}}
+
+/* tab switch */
+::view-transition-old(root){animation:vtout .16s ease-in both}
+::view-transition-new(root){animation:vtin .24s ease-out both}
+@keyframes vtout{to{opacity:0;transform:translateX(var(--vtx,-14px))}}
+@keyframes vtin{from{opacity:0;transform:translateX(calc(var(--vtx,-14px) * -1))}}
+:root[data-vt="back"]{--vtx:14px}
+.tabs{view-transition-name:tabs}

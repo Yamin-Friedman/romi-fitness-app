@@ -7,7 +7,7 @@ self.addEventListener('push',e=>{
   const d=p.data||p.notification||p;
   const title=d.title||'האימונים של רומי';
   e.waitUntil(self.registration.showNotification(title,{
-    body:d.body||'',icon:'icons/icon-192.png',badge:'icons/badge-96.png',lang:'he',dir:'rtl',
+    body:d.body||'',icon:'icons/icon-192.png',badge:'icons/badge-96.png',lang:'he',dir:'rtl',image:d.image||undefined,
     tag:d.tag||undefined,renotify:!!d.tag,data:{url:d.url||'./'}
   }));
 });

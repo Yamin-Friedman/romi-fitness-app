@@ -303,6 +303,51 @@ html,body{overflow-x:hidden}
 }
 
 .beatwarn{display:grid;gap:2px;text-align:start;border:2px solid var(--danger);font:inherit;color:inherit}.beat.bad{color:var(--danger);font-weight:700}
+
+/* room details */
+@media (prefers-reduced-motion:no-preference){
+  .scene .star{animation:twinkle 2.4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.25}}
+  .scene .bulb{animation:twinkle 3s ease-in-out infinite}
+  .scene .rain path{animation:rain .9s linear infinite}@keyframes rain{from{transform:translateY(-6px);opacity:0}30%{opacity:1}to{transform:translateY(8px);opacity:0}}
+  .scene .zz text{animation:zz 3s ease-in-out infinite}@keyframes zz{50%{transform:translateY(-3px);opacity:.4}}
+}
+/* shared quest */
+.quest .qhead{display:flex;gap:12px;align-items:center}.quest .qhead .cat,.qicon{width:56px;flex:none}
+.qbar{display:flex;height:14px;border-radius:8px;background:var(--sunk);overflow:hidden;gap:2px}
+.qbar i{display:block;height:100%;border-radius:8px;transition:width .6s ease}
+.qfoot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px}
+.qlegend{display:flex;gap:12px}.qlegend span{display:inline-flex;align-items:center;gap:5px}.qlegend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.quest.won{border-color:var(--glow);border-width:2px}
+
+/* monthly story */
+.storycard{display:flex;gap:12px;align-items:center;border:2px solid var(--glow);font:inherit;color:inherit;text-align:start;background:var(--surface)}
+.st-mini .cat{width:54px}
+.story{position:fixed;inset:0;z-index:80;direction:rtl;color:#2A1508;user-select:none;-webkit-user-select:none}
+.st-slide{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:10px;padding:70px 24px calc(40px + env(safe-area-inset-bottom,0px));text-align:center;overflow:hidden}
+.st-slide.bg1{background:linear-gradient(160deg,#F7995A,#F27BA0)}.st-slide.bg2{background:linear-gradient(160deg,#FFD45C,#F7995A)}
+.st-slide.bg3{background:linear-gradient(160deg,#9ED4F2,#7FD1C3)}.st-slide.bg4{background:linear-gradient(160deg,#C9B6F2,#F27BA0)}
+.st-slide.bg5{background:linear-gradient(160deg,#F27BA0,#FFB3C7)}.st-slide.bg6{background:linear-gradient(160deg,#FFE7A3,#FCE6D2)}
+.st-bars{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));inset-inline:14px;display:flex;gap:4px;z-index:2}
+.st-bars i{flex:1;height:4px;border-radius:2px;background:rgba(42,21,8,.2);overflow:hidden}.st-bars i b{display:block;height:100%;width:0;background:#2A1508}
+.st-bars i.done b{width:100%}.st-bars i.on b{width:100%;animation:stbar 6s linear}@keyframes stbar{from{width:0}}
+.st-x{position:absolute;top:calc(22px + env(safe-area-inset-top,0px));left:12px;z-index:3;border:0;background:rgba(255,255,255,.5);border-radius:50%;width:38px;height:38px;font-size:18px;color:#2A1508}
+.st-k{font-size:20px;font-weight:700;opacity:.8}
+.st-big{font-family:var(--f-display);font-size:min(30vw,140px);line-height:1}.st-big.sm{font-size:min(14vw,64px)}
+.st-t{font-size:22px;font-weight:700;max-width:420px;text-wrap:balance}.st-sub{font-size:18px;opacity:.85}
+.st-art{display:flex;justify-content:center}.st-art .cat{width:min(36vw,150px)}.st-art.one .heroart{width:min(50vw,200px)!important;margin:0}.st-art.one .heroart.two{display:flex}
+.st-room{width:min(100%,420px)}.st-room .scene{border:0}
+.st-card{width:min(78vw,380px)}.sharesvg{width:100%;height:auto;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.st-actions{display:grid;gap:8px;width:min(78vw,380px)}
+@media (prefers-reduced-motion:no-preference){.st-slide>*{animation:stin .5s ease-out both}.st-slide>*:nth-child(2){animation-delay:.08s}.st-slide>*:nth-child(3){animation-delay:.16s}.st-slide>*:nth-child(4){animation-delay:.24s}@keyframes stin{from{opacity:0;transform:translateY(14px)}}}
+@media (prefers-reduced-motion:reduce){.st-bars i.on b{animation:none}}
+
+/* tab switch */
+::view-transition-old(root){animation:vtout .16s ease-in both}
+::view-transition-new(root){animation:vtin .24s ease-out both}
+@keyframes vtout{to{opacity:0;transform:translateX(var(--vtx,-14px))}}
+@keyframes vtin{from{opacity:0;transform:translateX(calc(var(--vtx,-14px) * -1))}}
+:root[data-vt="back"]{--vtx:14px}
+.tabs{view-transition-name:tabs}
 </style>
 </head>
 <body>
@@ -532,8 +577,8 @@ function catTail(c,d,who,origin){let s=`<g class="tail" style="transform-origin:
 function cat(who,pose,cls,label,acc){
   const c=CAT[who];let s='',vb='0 6 120 117';
   if(pose==='face'){vb='22 8 76 74';s=catHead(who,'open')}
-  else if(pose==='peek'||pose==='peekHappy'){vb='14 6 92 82';const happy=pose==='peekHappy';
-    s=catHead(who,happy?'happy':'open',happy?'open':'')+[46,74].map(x=>`<ellipse cx="${x}" cy="80" rx="9" ry="6.5" fill="${c.base}" stroke="${OL}" stroke-width="2.5"/><path d="M${x-3} 77 L${x-3} 81 M${x+3} 77 L${x+3} 81" stroke="${OL}" stroke-width="1.2" opacity=".6"/>`).join('')}
+  else if(pose==='peek'||pose==='peekHappy'||pose==='peekSleepy'){vb='14 6 92 82';const happy=pose==='peekHappy';
+    s=catHead(who,happy?'happy':pose==='peekSleepy'?'closed':'open',happy?'open':'')+[46,74].map(x=>`<ellipse cx="${x}" cy="80" rx="9" ry="6.5" fill="${c.base}" stroke="${OL}" stroke-width="2.5"/><path d="M${x-3} 77 L${x-3} 81 M${x+3} 77 L${x+3} 81" stroke="${OL}" stroke-width="1.2" opacity=".6"/>`).join('')}
   else if(pose==='sleep'){vb='4 30 116 86';const id='cb'+(++catN);const shape='<ellipse cx="66" cy="84" rx="44" ry="25"/>';
     s=`<ellipse cx="66" cy="84" rx="44" ry="25" fill="${c.base}"/><clipPath id="${id}">${shape}</clipPath><g clip-path="url(#${id})">`;
     if(who==='mika')s+=`<ellipse cx="88" cy="70" rx="22" ry="15" fill="#F0974A"/><ellipse cx="64" cy="64" rx="15" ry="9" fill="#2D2420"/><ellipse cx="104" cy="88" rx="9" ry="10" fill="#2D2420"/>`;
@@ -642,7 +687,7 @@ function outfits(P){const A=achievements(P);const ok=new Set(A.filter(a=>a.ok).m
   const nx=list.find(x=>!ok.has(x.a));return {acc,next:nx,nextA:nx&&A.find(a=>a.id===nx.a)}}
 function catsCard(P){const o=outfits(P);const mood=MOOD[moodOf(P)];const treats=logsOf(P).length;
   const hop=ST.flash&&Date.now()-(ST.flash.at||0)<1500?' hopnow':'';
-  return `<div class="card catscard"><h3>מיקה ואלפי</h3><div class="sceneWrap${hop}">${scene(P,o,mood)}<button class="pethit" data-act="pet2" data-who="elphie" style="left:14%;top:30%;width:34%;height:48%" aria-label="ללטף את אלפי"></button><button class="pethit" data-act="pet2" data-who="mika" style="left:68%;top:26%;width:28%;height:42%" aria-label="ללטף את מיקה"></button>${P===ST.me&&!ST.readOnly&&treatsLeft(P)?'<button class="pethit feedhit" data-act="feed" style="left:51%;top:76%;width:16%;height:22%" aria-label="להאכיל את החתולים"></button>':''}</div>${treatsLine(P)}
+  return `<div class="card catscard"><h3>מיקה ואלפי</h3><div class="sceneWrap${hop}">${scene(P,o,mood)}<button class="pethit" data-act="pet2" data-who="elphie" style="left:14%;top:30%;width:34%;height:48%" aria-label="ללטף את אלפי"></button><button class="pethit" data-act="pet2" data-who="mika" style="left:68%;top:26%;width:28%;height:42%" aria-label="ללטף את מיקה"></button>${P===ST.me&&!ST.readOnly&&treatsLeft(P)?'<button class="pethit feedhit" data-act="feed" style="left:54%;top:79%;width:15%;height:19%" aria-label="להאכיל את החתולים"></button>':''}</div>${treatsLine(P)}
   <div class="moodline">${esc(mood.line)}</div>
   <div class="treats">${fish()}<span><b>${treats}</b> ${treats===1?'חטיף':'חטיפים'}</span><span class="muted">· כל אימון הוא חטיף לחתולים</span></div>
   ${o.next?`<div class="nextprize">הפרס הבא: <b>${esc(o.next.t)}</b>, על ${esc(o.nextA.t)}${o.nextA.left>0?` (עוד ${o.nextA.left})`:''}</div>`:`<div class="nextprize">כל הפרסים נפתחו!</div>`}</div>`}
@@ -729,50 +774,6 @@ function walkCat(who,acc,leash){
 // put a cat svg inside another svg at (x,y) sized (w,h), bottom-aligned
 function place(svg,x,y,w,h,extra){return `<g class="placed" ${extra||''}>`+svg.replace('<svg class="cat',`<svg x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet" class="cat`)+'</g>'}
 
-// The cats' room: Elphie on the couch, Mika in the open drawer (like in the photos).
-function scene(P,o,mood){
-  const mikaEyes=mood.m==='sitHappy'?'peekHappy':'peek';
-  const elphieSleeps=mood.e==='sitSleepy';
-  // prizes that don't fit a peeking cat go on the shelf
-  const shelf=[];if(o.acc.mika.includes('db'))shelf.push('db');if(o.acc.mika.includes('medal'))shelf.push('medal');if(o.acc.elphie.includes('medal'))shelf.push('medal2');
-  const mikaAcc=o.acc.mika.filter(a=>!['db','medal'].includes(a));
-  let s=`<rect x="0" y="0" width="340" height="160" fill="var(--sc-wall)"/><rect x="0" y="158" width="340" height="40" fill="var(--sc-floor)"/><rect x="0" y="154" width="340" height="6" fill="var(--sc-base)"/>`;
-  // window
-  s+=`<g><rect x="146" y="16" width="62" height="58" rx="6" fill="var(--sc-sky)" stroke="var(--sc-wood)" stroke-width="5"/><path d="M177 18 L177 72 M148 45 L206 45" stroke="var(--sc-wood)" stroke-width="3.5"/><circle cx="194" cy="30" r="6" fill="var(--sc-sun)"/><path d="M152 64 Q160 56 168 62 Q174 58 180 63" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".8"/></g>`;
-  // shelf with a plant and any trophies
-  s+=`<rect x="26" y="48" width="96" height="6" rx="2" fill="var(--sc-wood)"/><path d="M34 54 L38 62 M114 54 L110 62" stroke="var(--sc-wood)" stroke-width="3"/>`;
-  s+=`<g transform="translate(40 30)"><path d="M-6 6 L6 6 L4 18 L-4 18 Z" fill="var(--prop)" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"/><path d="M0 6 Q-10 -4 -8 -10 Q-2 -6 0 6 Q2 -10 8 -12 Q8 -2 0 6" fill="#6FB46F" stroke="${OL}" stroke-width="1.4" stroke-linejoin="round"/></g>`;
-  let sx=62;for(const it of shelf){
-    if(it==='db')s+=`<g transform="translate(${sx} 42)"><line x1="0" y1="0" x2="14" y2="0" stroke="${OL}" stroke-width="2.5"/><rect x="-3" y="-5" width="6" height="10" rx="2" fill="var(--prop)" stroke="${OL}" stroke-width="1.8"/><rect x="11" y="-5" width="6" height="10" rx="2" fill="var(--prop)" stroke="${OL}" stroke-width="1.8"/></g>`;
-    else s+=`<g transform="translate(${sx+6} 36)"><path d="M-5 -8 L0 2 L5 -8" fill="none" stroke="${it==='medal'?'#E0474C':'#4A6FD0'}" stroke-width="3.5"/><circle cx="0" cy="6" r="6" fill="#F6C945" stroke="${OL}" stroke-width="1.8"/></g>`;
-    sx+=22}
-  // couch
-  s+=`<ellipse cx="96" cy="168" rx="92" ry="9" fill="var(--sc-rug)"/>`;
-  s+=`<rect x="22" y="92" width="148" height="44" rx="14" fill="var(--sc-couch)" stroke="${OL}" stroke-width="2.5"/>`;
-  s+=`<rect x="28" y="124" width="136" height="26" rx="8" fill="var(--sc-couch2)" stroke="${OL}" stroke-width="2.5"/><path d="M96 126 L96 148" stroke="${OL}" stroke-width="2" opacity=".5"/>`;
-  s+=`<rect x="10" y="108" width="26" height="44" rx="11" fill="var(--sc-couch)" stroke="${OL}" stroke-width="2.5"/><rect x="156" y="108" width="26" height="44" rx="11" fill="var(--sc-couch)" stroke="${OL}" stroke-width="2.5"/>`;
-  s+=`<path d="M22 152 L20 160 M170 152 L172 160" stroke="${OL}" stroke-width="4" stroke-linecap="round"/>`;
-  // Elphie on the cushion
-  s+=elphieSleeps?place(cat('elphie','sleep','',null),48,82,96,52,'data-who="elphie"'):place(cat('elphie',mood.e,'',null,o.acc.elphie),58,62,74,66,'data-who="elphie"');
-  // dresser with the top drawer pulled out, Mika inside
-  s+=`<rect x="226" y="64" width="98" height="8" rx="3" fill="var(--sc-wood2)" stroke="${OL}" stroke-width="2.2"/>`;
-  s+=`<rect x="230" y="72" width="90" height="84" fill="var(--sc-wood)" stroke="${OL}" stroke-width="2.2"/>`;
-  s+=`<rect x="238" y="80" width="74" height="26" rx="2" fill="#2A1A12" opacity=".75"/>`;
-  s+=`<rect x="238" y="122" width="74" height="26" rx="3" fill="var(--sc-wood2)" stroke="${OL}" stroke-width="2"/><circle cx="275" cy="135" r="3" fill="${OL}"/>`;
-  s+=`<path d="M238 106 L230 116 M312 106 L320 116" stroke="${OL}" stroke-width="2.2"/><path d="M238 80 L238 106 L230 116 L230 92 Z M312 80 L312 106 L320 116 L320 92 Z" fill="var(--sc-wood2)" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`;
-  s+=place(cat('mika',mikaEyes,'',null,mikaAcc),236,50,78,70,'data-who="mika"');
-  s+=`<rect x="226" y="113" width="98" height="30" rx="3" fill="var(--sc-wood2)" stroke="${OL}" stroke-width="2.4"/><circle cx="275" cy="128" r="3.4" fill="${OL}"/>`;
-  s+=`<path d="M232 156 L232 162 M318 156 L318 162" stroke="${OL}" stroke-width="4" stroke-linecap="round"/>`;
-  // treat bowl
-  const left=treatsLeft(P);
-  s+=`<g class="bowl${left?' full':''}" transform="translate(${BOWL.x} ${BOWL.y}) scale(1.6)">`;
-  for(let k=0;k<Math.min(left,3);k++)s+=`<g class="bfish" style="animation-delay:${-k*.4}s"><g transform="translate(${[-6,5,-1][k]} ${[-9,-10,-14][k]}) rotate(${[-30,25,-80][k]})">${FISH_PATH}</g></g>`;
-  s+=`<path d="M-14 -6 L14 -6 L10 4 L-10 4 Z" fill="var(--c2)" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`;
-  if(left>3)s+=`<g transform="translate(15 -12)"><circle r="7" fill="var(--accent)" stroke="${OL}" stroke-width="1.4"/><text y="3.2" text-anchor="middle" style="font:700 8.5px var(--f-body);fill:var(--on-accent)">${left>99?'99':left}</text></g>`;
-  s+='</g>';
-  return `<svg class="scene" viewBox="0 0 340 180" role="img" aria-label="מיקה במגירה ואלפי על הספה">${s}</svg>`;
-}
-
 // A picture for the day's workout, shown in the big card.
 function heroArt(kind){
   const two=(a,b)=>`<div class="heroart two">${a}${b}</div>`;
@@ -805,9 +806,9 @@ function icon(n){return `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke
 
 
 // ---------- feeding: each logged workout leaves a fish in the bowl; tapping the bowl feeds a cat ----------
-const BOWL={x:200,y:163};
+const BOWL={x:210,y:176};
 const FISH_PATH=`<path d="M-8 0 Q-3 -5 3 -3 L8 -6 L7 0 L8 6 L3 3 Q-3 5 -8 0 Z" fill="var(--c2)" stroke="${OL}" stroke-width="1.2" stroke-linejoin="round"/><circle cx="-4.5" cy="-.6" r=".9" fill="${OL}"/>`;
-const FEED_AT={mika:{x:275,y:96},elphie:{x:95,y:104}};
+const FEED_AT={mika:{x:275,y:96},elphie:{x:95,y:110}};
 const YUM=['ממממ!','יאמי!','עוד אחד?','תודה!','פררר…'];
 function treatsLeft(P){return Math.max(0,logsOf(P).length-(+(ST.routines[P]&&ST.routines[P].fed)||0))}
 let feeding=false;
@@ -824,6 +825,7 @@ async function feed(btn){
     await f.animate([{transform:`translate(${BOWL.x}px,${BOWL.y-8}px) rotate(0deg)`},{transform:`translate(${BOWL.x+dx/2}px,${Math.min(BOWL.y,to.y)-60}px) rotate(${dx>0?200:-200}deg)`,offset:.5},{transform:`translate(${to.x}px,${to.y}px) rotate(${dx>0?380:-380}deg) scale(.4)`}],{duration:650,easing:'ease-in-out'}).finished.catch(()=>{});
     f.remove();
   }
+  crunch();buzz([12,40,12]);
   const c=svg.querySelector(`[data-who="${who}"]`);if(c){c.classList.remove('hop');void c.getBoundingClientRect();c.classList.add('hop')}
   const hit=wrap.querySelector(`.pethit[data-who="${who}"]`);wrap.querySelector('.petbub')?.remove();
   if(hit){const sp=document.createElement('span');sp.className='petbub';sp.textContent=YUM[Math.floor(Math.random()*YUM.length)];sp.style.left=(hit.offsetLeft+hit.offsetWidth/2)+'px';sp.style.top=(hit.offsetTop-6)+'px';wrap.appendChild(sp)}
@@ -834,7 +836,263 @@ async function feed(btn){
   setTimeout(()=>{feeding=false;const keep=wrap.querySelector('.petbub');render();const w2=document.querySelector('.sceneWrap');if(keep&&w2){w2.appendChild(keep);setTimeout(()=>keep.remove(),900)}},reduce?300:1000);
 }
 function treatsLine(P){const left=treatsLeft(P);const mine=P===ST.me&&!ST.readOnly;
-  return `<div class="treatsLeft muted">${left?(mine?`${left===1?'חטיף אחד מחכה':left+' חטיפים מחכים'} בקערה. לחיצה על הקערה מאכילה.`:`${left===1?'חטיף אחד':left+' חטיפים'} בקערה.`):'הקערה ריקה. האימון הבא ימלא אותה.'}</div>`}
+  return `<div class="treatsLeft muted">${left?(mine?`${left===1?'חטיף אחד מחכה':left+' חטיפים מחכים'} בקערה. לחיצה על הקערה מאכילה.`:`${left===1?'חטיף אחד':left+' חטיפים'} בקערה.`):'הקערה ריקה. האימון הבא ימלא אותה.'}${(()=>{const nx=nextRoomItem(P);return nx?`<br>הדבר הבא לחדר: <b>${esc(nx.t)}</b>, עוד ${nx.left===1?'חטיף אחד':nx.left+' חטיפים'} שהחתולים אוכלים.`:''})()}</div>`}
+// ---------- the living room: time of day, weather, and things the cats earn ----------
+// Things that appear as the cats eat treats (count = treats eaten, saved as routines/{id}.fed)
+const ROOM=[
+ {n:2,id:'yarn',t:'כדור צמר'},
+ {n:5,id:'cushion',t:'כרית לספה'},
+ {n:9,id:'picture',t:'תמונה של דג'},
+ {n:14,id:'bed',t:'מיטה לחתולים'},
+ {n:20,id:'post',t:'עמוד גירוד'},
+ {n:28,id:'lights',t:'שרשרת אורות'},
+ {n:38,id:'vines',t:'עציץ מטפס'},
+ {n:50,id:'mouse',t:'עכבר צעצוע'}
+];
+function fedOf(P){return +(ST.routines[P]&&ST.routines[P].fed)||0}
+function roomItems(P){const f=fedOf(P);const set=new Set(ROOM.filter(r=>f>=r.n).map(r=>r.id));for(const id of questRewardsWon())set.add(id);return set}
+function nextRoomItem(P){const f=fedOf(P);const r=ROOM.find(x=>f<x.n);return r?{t:r.t,left:r.n-f}:null}
+
+function timeOfDay(){const h=new Date().getHours();return h>=6&&h<11?'morning':h>=11&&h<17?'day':h>=17&&h<21?'evening':'night'}
+function rainyToday(){const d=today();const m=+d.slice(5,7);if(!(m>=11||m<=3))return false;return parseInt(hashId('rain'+d),36)%3===0}
+const SKY={morning:['#FFD9A8','#BFE3F5'],day:['#9ED4F2','#CBEBFA'],evening:['#F59A6B','#7E6BB5'],night:['#16234A','#2C3E73']};
+
+function scene(P,o,mood){
+  const tod=ST.forceTod||timeOfDay(),rain=ST.forceRain!==undefined?ST.forceRain:rainyToday(),night=tod==='night',lit=tod==='evening'||night;
+  const items=roomItems(P),has=k=>items.has(k);const gid='sky'+(++catN),glow='gl'+catN;
+  const mikaPose=night?'peekSleepy':mood.m==='sitHappy'?'peekHappy':'peek';
+  const elphieSleeps=night||mood.e==='sitSleepy';
+  const shelf=[];if(o.acc.mika.includes('db'))shelf.push('db');if(o.acc.mika.includes('medal'))shelf.push('medal');if(o.acc.elphie.includes('medal'))shelf.push('medal2');
+  const mikaAcc=o.acc.mika.filter(a=>!['db','medal'].includes(a));
+  const [s1,s2]=rain?(night?['#1B2538','#2A3550']:['#8FA3B8','#B8C6D4']):SKY[tod];
+  let s=`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s1}"/><stop offset="1" stop-color="${s2}"/></linearGradient><radialGradient id="${glow}"><stop offset="0" stop-color="#FFE7A3" stop-opacity=".75"/><stop offset="1" stop-color="#FFE7A3" stop-opacity="0"/></radialGradient></defs>`;
+  s+=`<rect x="0" y="0" width="340" height="160" fill="var(--sc-wall)"/><rect x="0" y="158" width="340" height="40" fill="var(--sc-floor)"/><rect x="0" y="154" width="340" height="6" fill="var(--sc-base)"/>`;
+  // light of the hour on the walls (furniture and cats are drawn on top, so they stay readable)
+  if(tod==='morning')s+=`<path d="M150 74 L208 74 L250 158 L120 158 Z" fill="#FFE9B8" opacity=".35"/>`;
+  if(tod==='evening')s+=`<rect width="340" height="196" fill="#7A3E5C" opacity=".14"/>`;
+  if(night)s+=`<rect width="340" height="196" fill="#120A2A" opacity=".38"/>`;
+  if(lit)s+=`<circle cx="316" cy="40" r="${night?70:52}" fill="url(#${glow})"/>`;
+  if(has('lights'))s+=`<path d="M6 8 Q60 22 114 10 Q170 24 226 10 Q282 22 336 8" fill="none" stroke="${OL}" stroke-width="1.2" opacity=".6"/>`+[20,46,72,98,130,156,190,214,246,272,300,324].map((x,i)=>`<circle class="bulb" style="animation-delay:${-i*.3}s" cx="${x}" cy="${[14,17,18,13,15,19,17,13,15,18,16,12][i]}" r="3" fill="${['#F6C945','#F27BA0','#7FD1C3','#9DB4FF'][i%4]}" ${lit?'':'opacity=".7"'}/>`).join('');
+  // window: sky, sun or moon and stars, maybe rain
+  s+=`<g><rect x="146" y="16" width="62" height="58" rx="6" fill="url(#${gid})"/>`;
+  if(!rain){
+    if(night)s+=`<circle cx="194" cy="30" r="6.5" fill="#F4ECC8"/><circle cx="197" cy="28" r="5.5" fill="${s1}"/>`+[[156,26],[166,36],[184,22],[160,52],[200,48],[174,58]].map(([x,y],i)=>`<circle class="star" style="animation-delay:${-i*.7}s" cx="${x}" cy="${y}" r="1.1" fill="#fff"/>`).join('');
+    else s+=`<circle cx="${tod==='morning'?160:tod==='evening'?192:184}" cy="${tod==='morning'?60:tod==='evening'?62:30}" r="6.5" fill="${tod==='evening'?'#FFB36B':'#FFD45C'}"/>`;
+    if(!night)s+=`<path d="M152 ${tod==='day'?58:44} q6 -7 13 -2 q5 -4 10 1" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>`;
+  }else{
+    s+=`<path d="M150 34 q8 -10 18 -4 q8 -8 18 0 q10 -2 12 6 z" fill="#E6ECF2" opacity=".9"/>`;
+    s+=`<g class="rain" stroke="#DDEBF7" stroke-width="1.4" stroke-linecap="round" opacity=".85">`+[[154,44],[164,52],[174,42],[184,54],[194,46],[202,56],[160,62],[190,64]].map(([x,y],i)=>`<path style="animation-delay:${-i*.15}s" d="M${x} ${y} l-2 6"/>`).join('')+'</g>';
+  }
+  s+=`<rect x="146" y="16" width="62" height="58" rx="6" fill="none" stroke="var(--sc-wood)" stroke-width="5"/><path d="M177 18 L177 72 M148 45 L206 45" stroke="var(--sc-wood)" stroke-width="3.5"/><rect x="140" y="72" width="74" height="5" rx="2" fill="var(--sc-wood2)" stroke="${OL}" stroke-width="1.4"/></g>`;
+  if(has('hammock'))s+=`<path d="M148 77 Q177 96 206 77" fill="var(--c1)" stroke="${OL}" stroke-width="1.8"/><path d="M152 80 Q177 94 202 80" fill="none" stroke="#fff" stroke-width="1.4" opacity=".6"/>`;
+  // shelf with a plant, trophies, and maybe a fish tank
+  s+=`<rect x="26" y="48" width="96" height="6" rx="2" fill="var(--sc-wood)"/><path d="M34 54 L38 62 M114 54 L110 62" stroke="var(--sc-wood)" stroke-width="3"/>`;
+  s+=`<g transform="translate(40 30)"><path d="M-6 6 L6 6 L4 18 L-4 18 Z" fill="var(--prop)" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"/><path d="M0 6 Q-10 -4 -8 -10 Q-2 -6 0 6 Q2 -10 8 -12 Q8 -2 0 6" fill="#6FB46F" stroke="${OL}" stroke-width="1.4" stroke-linejoin="round"/>`;
+  if(has('vines'))s+=`<path d="M-5 18 Q-10 30 -6 40 Q-2 48 -8 58" fill="none" stroke="#5A9E5A" stroke-width="2"/><path d="M5 18 Q12 28 8 36" fill="none" stroke="#5A9E5A" stroke-width="2"/>`+[[-9,30],[-5,40],[-8,52],[10,28],[8,35]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="3.2" ry="2" fill="#6FB46F" stroke="${OL}" stroke-width=".8"/>`).join('');
+  s+='</g>';
+  let sx=62;
+  if(has('tank')){s+=`<g transform="translate(${sx-4} 30)"><rect x="0" y="0" width="22" height="18" rx="3" fill="#9FD8F2" stroke="${OL}" stroke-width="1.6" opacity=".9"/><path d="M4 11 q3 -3 6 0 l3 -2 l0 4 l-3 -2 q-3 3 -6 0z" fill="#F0974A"/><path d="M0 4 L22 4" stroke="#fff" stroke-width="1" opacity=".7"/></g>`;sx+=26}
+  for(const it of shelf){
+    if(it==='db')s+=`<g transform="translate(${sx} 42)"><line x1="0" y1="0" x2="14" y2="0" stroke="${OL}" stroke-width="2.5"/><rect x="-3" y="-5" width="6" height="10" rx="2" fill="var(--prop)" stroke="${OL}" stroke-width="1.8"/><rect x="11" y="-5" width="6" height="10" rx="2" fill="var(--prop)" stroke="${OL}" stroke-width="1.8"/></g>`;
+    else s+=`<g transform="translate(${sx+6} 36)"><path d="M-5 -8 L0 2 L5 -8" fill="none" stroke="${it==='medal'?'#E0474C':'#4A6FD0'}" stroke-width="3.5"/><circle cx="0" cy="6" r="6" fill="#F6C945" stroke="${OL}" stroke-width="1.8"/></g>`;
+    sx+=22}
+  if(has('picture'))s+=`<g transform="translate(232 14)"><rect width="38" height="30" rx="2" fill="#FFF7E8" stroke="var(--sc-wood)" stroke-width="4"/><path d="M8 15 Q15 8 23 11 L30 7 L29 15 L30 23 L23 19 Q15 22 8 15Z" fill="var(--c2)" stroke="${OL}" stroke-width="1.2"/><circle cx="12" cy="14" r="1" fill="${OL}"/></g>`;
+  // scratching post between the couch and the dresser
+  if(has('post'))s+=`<g><rect x="188" y="104" width="12" height="56" fill="#E5C99A" stroke="${OL}" stroke-width="1.8"/>${[112,120,128,136,144,152].map(y=>`<path d="M188 ${y} L200 ${y-3}" stroke="#B48C5A" stroke-width="1.4"/>`).join('')}<rect x="182" y="98" width="24" height="7" rx="2" fill="var(--c1)" stroke="${OL}" stroke-width="1.8"/><rect x="180" y="158" width="28" height="6" rx="2" fill="var(--c1)" stroke="${OL}" stroke-width="1.8"/><path d="M196 105 Q200 114 196 120" fill="none" stroke="${OL}" stroke-width="1.2"/><circle cx="196" cy="122" r="2.6" fill="#F6C945" stroke="${OL}" stroke-width="1"/></g>`;
+  // couch
+  s+=`<ellipse cx="96" cy="170" rx="92" ry="10" fill="var(--sc-rug)"/>`;
+  s+=`<rect x="22" y="92" width="148" height="44" rx="14" fill="var(--sc-couch)" stroke="${OL}" stroke-width="2.5"/>`;
+  s+=`<rect x="28" y="124" width="136" height="26" rx="8" fill="var(--sc-couch2)" stroke="${OL}" stroke-width="2.5"/><path d="M96 126 L96 148" stroke="${OL}" stroke-width="2" opacity=".5"/>`;
+  s+=`<rect x="10" y="108" width="26" height="44" rx="11" fill="var(--sc-couch)" stroke="${OL}" stroke-width="2.5"/><rect x="156" y="108" width="26" height="44" rx="11" fill="var(--sc-couch)" stroke="${OL}" stroke-width="2.5"/>`;
+  s+=`<path d="M22 152 L20 160 M170 152 L172 160" stroke="${OL}" stroke-width="4" stroke-linecap="round"/>`;
+  if(has('cushion'))s+=`<g transform="translate(46 112) rotate(-14)"><rect x="-14" y="-12" width="28" height="24" rx="8" fill="var(--c1)" stroke="${OL}" stroke-width="2"/><circle r="2" fill="${OL}" opacity=".5"/><path d="M-8 -6 L8 6 M8 -6 L-8 6" stroke="#fff" stroke-width="1.2" opacity=".5"/></g>`;
+  s+=elphieSleeps?place(cat('elphie','sleep','',null),48,82,96,52,'data-who="elphie"'):place(cat('elphie',mood.e,'',null,o.acc.elphie),58,62,74,66,'data-who="elphie"');
+  // dresser, top drawer pulled out, Mika inside; a lamp on top
+  s+=`<g transform="translate(316 44)"><path d="M-9 -12 L9 -12 L13 2 L-13 2 Z" fill="${lit?'#FFE7A3':'#F3E3C8'}" stroke="${OL}" stroke-width="1.8" stroke-linejoin="round"/><path d="M0 2 L0 18 M-7 20 L7 20" stroke="${OL}" stroke-width="2.4" stroke-linecap="round"/></g>`;
+  s+=`<rect x="226" y="64" width="98" height="8" rx="3" fill="var(--sc-wood2)" stroke="${OL}" stroke-width="2.2"/>`;
+  s+=`<rect x="230" y="72" width="90" height="84" fill="var(--sc-wood)" stroke="${OL}" stroke-width="2.2"/>`;
+  s+=`<rect x="238" y="80" width="74" height="26" rx="2" fill="#2A1A12" opacity=".75"/>`;
+  s+=`<rect x="238" y="122" width="74" height="26" rx="3" fill="var(--sc-wood2)" stroke="${OL}" stroke-width="2"/><circle cx="275" cy="135" r="3" fill="${OL}"/>`;
+  s+=`<path d="M238 106 L230 116 M312 106 L320 116" stroke="${OL}" stroke-width="2.2"/><path d="M238 80 L238 106 L230 116 L230 92 Z M312 80 L312 106 L320 116 L320 92 Z" fill="var(--sc-wood2)" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`;
+  s+=place(cat('mika',mikaPose,'',null,mikaAcc),236,50,78,70,'data-who="mika"');
+  s+=`<rect x="226" y="113" width="98" height="30" rx="3" fill="var(--sc-wood2)" stroke="${OL}" stroke-width="2.4"/><circle cx="275" cy="128" r="3.4" fill="${OL}"/>`;
+  s+=`<path d="M232 156 L232 162 M318 156 L318 162" stroke="${OL}" stroke-width="4" stroke-linecap="round"/>`;
+  if(night)s+=`<g class="zz" fill="#fff" opacity=".8" style="font:700 11px var(--f-body)"><text x="300" y="58">z</text><text x="307" y="50" style="font-size:8px">z</text></g>`;
+  // the floor: bed, box, yarn, mouse
+  if(has('bed'))s+=`<g transform="translate(38 182)"><ellipse rx="26" ry="9" fill="var(--c2)" stroke="${OL}" stroke-width="2"/><ellipse cy="-1" rx="19" ry="5.5" fill="#F3EAF7" stroke="${OL}" stroke-width="1.4"/></g>`;
+  if(has('box'))s+=`<g transform="translate(118 168)"><rect x="0" y="4" width="40" height="22" fill="#D9A86C" stroke="${OL}" stroke-width="2"/><path d="M0 4 L-8 -4 L10 -4 L18 4 M40 4 L48 -4 L30 -4 L22 4" fill="#E8BD85" stroke="${OL}" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 14 L32 14" stroke="${OL}" stroke-width="1.2" opacity=".4"/></g>`;
+  if(has('yarn'))s+=`<g transform="translate(170 184)"><path d="M6 2 Q16 8 26 4" fill="none" stroke="#E0474C" stroke-width="1.3"/><circle r="7" fill="#F27BA0" stroke="${OL}" stroke-width="1.8"/><path d="M-5 -3 Q0 2 5 -4 M-6 2 Q0 6 6 1" fill="none" stroke="${OL}" stroke-width="1" opacity=".55"/></g>`;
+  if(has('mouse'))s+=`<g transform="translate(86 188)"><ellipse rx="8" ry="5" fill="#B8B8C8" stroke="${OL}" stroke-width="1.6"/><circle cx="-6" cy="-4" r="2.6" fill="#B8B8C8" stroke="${OL}" stroke-width="1.2"/><path d="M8 1 Q14 4 16 -2" fill="none" stroke="${OL}" stroke-width="1.2"/></g>`;
+  // treat bowl
+  const left=treatsLeft(P);
+  s+=`<g class="bowl${left?' full':''}" transform="translate(${BOWL.x} ${BOWL.y}) scale(1.6)">`;
+  for(let k=0;k<Math.min(left,3);k++)s+=`<g class="bfish" style="animation-delay:${-k*.4}s"><g transform="translate(${[-6,5,-1][k]} ${[-9,-10,-14][k]}) rotate(${[-30,25,-80][k]})">${FISH_PATH}</g></g>`;
+  s+=`<path d="M-14 -6 L14 -6 L10 4 L-10 4 Z" fill="var(--c2)" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`;
+  if(left>3)s+=`<g transform="translate(15 -12)"><circle r="7" fill="var(--accent)" stroke="${OL}" stroke-width="1.4"/><text y="3.2" text-anchor="middle" style="font:700 8.5px var(--f-body);fill:var(--on-accent)">${left>99?'99':left}</text></g>`;
+  s+='</g>';
+  const label=night?'לילה בחדר: מיקה ואלפי ישנים':'מיקה במגירה ואלפי על הספה';
+  return `<svg class="scene" viewBox="0 0 340 196" role="img" aria-label="${label}">${s}</svg>`;
+}
+
+// testing aid: ?tod=night&rain=1 previews a time of day / rain
+try{const qs=new URLSearchParams(location.search);if(qs.get('tod'))ST.forceTod=qs.get('tod');if(qs.has('rain'))ST.forceRain=qs.get('rain')==='1'}catch(e){}
+try{if(new URLSearchParams(location.search).get('dev')==='art')window.__art={cat,heroArt,walkCat,restCouch,paw}}catch(e){}
+// ---------- shared monthly quest: workout days by both of you together earn something for the cats' room ----------
+const QUEST_REWARDS=[{id:'box',t:'קופסת קרטון'},{id:'hammock',t:'ערסל לחלון'},{id:'tank',t:'אקווריום קטן'}];
+function monthKey(y,m){return y+'-'+String(m+1).padStart(2,'0')}
+function questReward(y,m){return QUEST_REWARDS[(y*12+m)%QUEST_REWARDS.length]}
+// goal: about 80% of both weekly goals over the month, counted in workout days per person
+function questOf(y,m){
+  const all=ids(),key=monthKey(y,m),days=new Date(y,m+1,0).getDate();
+  const goal=Math.max(4,Math.round(all.reduce((a,id)=>a+targetOf(id),0)*days/7*.8));
+  const per=all.map(id=>({id,n:new Set(logsOf(id).filter(l=>l.date.startsWith(key)).map(l=>l.date)).size}));
+  const n=per.reduce((a,x)=>a+x.n,0);
+  return {goal,n,per,done:n>=goal,reward:questReward(y,m),days};
+}
+function questRewardsWon(){
+  if(ids().length<2||!ST.logs.length)return [];
+  const out=[];const first=ST.logs.reduce((m,l)=>l.date<m?l.date:m,today());
+  let d=parseD(first.slice(0,8)+'01');const end=parseD(today());
+  while(d<=end){const q=questOf(d.getFullYear(),d.getMonth());if(q.done)out.push(q.reward.id);d=new Date(d.getFullYear(),d.getMonth()+1,1)}
+  return out;
+}
+function questCard(){
+  if(ids().length<2)return '';
+  const d=parseD(today()),y=d.getFullYear(),m=d.getMonth();const q=questOf(y,m);const left=q.days-d.getDate();
+  const cols=['var(--c1)','var(--c2)','var(--accent)'];
+  const bar=q.per.map((x,i)=>`<i style="width:${Math.min(100,x.n/q.goal*100)}%;background:${cols[i%3]}" title="${esc(name(x.id))}: ${x.n}"></i>`).join('');
+  const legend=q.per.map((x,i)=>`<span><i style="background:${cols[i%3]}"></i>${esc(name(x.id))} ${x.n}</span>`).join('');
+  return `<div class="card quest${q.done?' won':''}"><div class="qhead">${q.done?cat('mika','cheer'):questIcon(q.reward.id)}<div style="display:grid;gap:2px;flex:1"><h3>משימה זוגית: ${MONTHS[m]}</h3>
+  <div class="muted">${q.done?`הושלמה! ${esc(q.reward.t)} נוספה לחדר של מיקה ואלפי 🎉`:`${q.goal} ימי אימון של שניכם יחד החודש, ומיקה ואלפי מקבלים <b>${esc(q.reward.t)}</b>.`}</div></div></div>
+  <div class="qbar" role="img" aria-label="${q.n} מתוך ${q.goal}">${bar}</div>
+  <div class="qfoot"><span class="qlegend">${legend}</span><span class="muted">${q.done?`${q.n} מתוך ${q.goal}`:`עוד ${q.goal-q.n} · נשארו ${left} ${left===1?'יום':'ימים'}`}</span></div></div>`;
+}
+function questIcon(id){
+  const g={box:`<rect x="8" y="16" width="32" height="20" fill="#D9A86C" stroke="${OL}" stroke-width="2"/><path d="M8 16 L2 9 L18 9 L24 16 M40 16 L46 9 L30 9 L24 16" fill="#E8BD85" stroke="${OL}" stroke-width="1.8" stroke-linejoin="round"/>`,
+   hammock:`<path d="M4 12 Q24 40 44 12" fill="var(--c1)" stroke="${OL}" stroke-width="2"/><path d="M4 12 L2 4 M44 12 L46 4" stroke="${OL}" stroke-width="2"/>`,
+   tank:`<rect x="6" y="8" width="36" height="28" rx="4" fill="#9FD8F2" stroke="${OL}" stroke-width="2"/><path d="M14 24 q5 -5 10 0 l5 -3 l0 6 l-5 -3 q-5 5 -10 0z" fill="#F0974A"/>`}[id]||'';
+  return `<svg class="qicon" viewBox="0 0 48 44" aria-hidden="true">${g}</svg>`;
+}
+
+// ---------- the monthly story: full-screen slides with the cats, ending in a picture to share ----------
+function storyData(P,y,m){
+  const key=monthKey(y,m),L=logsOf(P).filter(l=>l.date.startsWith(key));if(!L.length)return null;
+  const s=monthStats(P,y,m);
+  const cnt={};for(const l of L){const t=l.workout&&l.workout!=='other'&&LIB[l.workout]?LIB[l.workout].name:l.title||'אימון';cnt[t]=(cnt[t]||0)+1}
+  const fav=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+  const dowc=[0,0,0,0,0,0,0];for(const d of new Set(L.map(l=>l.date)))dowc[parseD(d).getDay()]++;
+  const bestDow=dowc.indexOf(Math.max(...dowc));
+  const days=new Set(L.map(l=>l.date)).size;
+  // longest run of weeks that met the goal, inside this month
+  const last=iso(new Date(y,m+1,0));let run=0,best=0;for(let ws=weekStart(key+'-01');ws<=weekStart(last);ws=addDays(ws,7)){if(weekDone(P,ws)>=targetOf(P)){run++;best=Math.max(best,run)}else run=0}
+  const q=ids().length>1?questOf(y,m):null;
+  const partner=ids().find(x=>x!==P);
+  return {y,m,P,n:L.length,days,minutes:s.minutes,full:s.full,together:s.together,prs:s.prs,fav,bestDow,best,q,partner,name:name(P)};
+}
+function favKind(t){return /הליכ/.test(t)?'walk':/כושר/.test(t)?'gym':/מתיחות|יוגה/.test(t)?'stretch':'weights'}
+function storySlides(d){
+  const M=MONTHS[d.m],S=[];
+  S.push({bg:1,h:`<div class="st-art">${cat('mika','peekHappy')}${cat('elphie','peekHappy')}</div><div class="st-k">הסיפור של</div><div class="st-big">${M}</div><div class="st-t">${esc(d.name)}, מיקה ואלפי הכינו לך משהו.</div>`});
+  S.push({bg:2,h:`<div class="st-k">החודש היו</div><div class="st-big" data-count="${d.n}">${d.n}</div><div class="st-t">${d.n===1?'אימון':'אימונים'}, ב-${d.days} ימים שונים</div><div class="st-sub"><b data-count="${d.minutes}">${d.minutes}</b> דקות של תנועה${d.minutes>=120?`, בערך ${Math.round(d.minutes/60)} שעות`:''}.</div>`});
+  if(d.fav)S.push({bg:3,h:`<div class="st-art one">${heroArt(favKind(d.fav[0]))}</div><div class="st-k">הכי הרבה עשית</div><div class="st-big sm">${esc(d.fav[0])}</div><div class="st-t">${d.fav[1]} ${d.fav[1]===1?'פעם':'פעמים'} החודש</div>`});
+  S.push({bg:4,h:`<div class="st-k">היום הכי חזק שלך</div><div class="st-big sm">יום ${DAYS[d.bestDow]}</div><div class="st-t">${d.full?`ו-${d.full} ${d.full===1?'שבוע מלא':'שבועות מלאים'} שבהם היעד הושג.`:'בחודש הבא, אולי גם שבוע מלא?'}</div>${d.best>1?`<div class="st-sub">${d.best} שבועות ברצף!</div>`:''}${d.prs?`<div class="st-sub">★ ${d.prs} ${d.prs===1?'שיא אישי':'שיאים אישיים'}</div>`:''}`});
+  if(d.partner&&d.q)S.push({bg:5,h:`<div class="st-art">${cat('mika','sitHappy','',null,['hearts'])}${cat('elphie','sitHappy','',null,['hearts'])}</div><div class="st-k">ביחד עם ${esc(name(d.partner))}</div><div class="st-big" data-count="${d.q.n}">${d.q.n}</div><div class="st-t">ימי אימון של שניכם${d.together?`, ${d.together} מהם ממש ביחד`:''}</div><div class="st-sub">${d.q.done?`המשימה הזוגית הושלמה: ${esc(d.q.reward.t)} לחתולים 🎉`:`המשימה הזוגית: ${d.q.n} מתוך ${d.q.goal}`}</div>`});
+  S.push({bg:6,h:`<div class="st-room">${scene(d.P,outfits(d.P),MOOD.great)}</div><div class="st-k">מיקה ואלפי קיבלו</div><div class="st-big" data-count="${d.n}">${d.n}</div><div class="st-t">חטיפים ממך החודש. תודה!</div>`});
+  S.push({bg:1,share:true,h:`<div class="st-card">${shareSVG(d,true)}</div><div class="st-actions"><button class="go" data-st="share">לשתף 📤</button><button class="btn ghost" data-st="close">סגירה</button></div>`});
+  return S;
+}
+// a standalone picture (no CSS variables or web fonts) so it can become a PNG
+function shareSVG(d,inline){
+  const C={'--prop':'#F27BA0','--c1':'#F27BA0','--c2':'#5B7FE0','--accent':'#EE7F3B','--on-accent':'#2A1508','--muted':'#7B6252','--f-body':'Arial, sans-serif'};
+  const fix=s=>s.replace(/var\((--[a-z0-9-]+)\)/g,(_,k)=>C[k]||'#888');
+  const tiles=[[d.n,'אימונים'],[d.minutes,'דקות'],[d.full,'שבועות מלאים']];
+  const F='font-family="Assistant, Arial, sans-serif"';
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350"><defs><linearGradient id="bgS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7995A"/><stop offset="1" stop-color="#F27BA0"/></linearGradient></defs>
+  <rect width="1080" height="1350" fill="url(#bgS)"/><rect x="60" y="60" width="960" height="1230" rx="56" fill="#FFF5EA"/>
+  <text x="540" y="200" ${F} font-size="54" font-weight="700" fill="#7B6252" text-anchor="middle" direction="rtl">הסיפור של ${MONTHS[d.m]}</text>
+  <text x="540" y="300" ${F} font-size="96" font-weight="800" fill="#2B1B12" text-anchor="middle" direction="rtl">${esc(d.name)}</text>`;
+  s+=fix(place(cat('mika','cheer'),250,330,280,280)+place(cat('elphie','cheer'),550,330,280,280));
+  tiles.forEach(([v,l],i)=>{const x=150+(2-i)*280;s+=`<rect x="${x-10}" y="680" width="240" height="230" rx="36" fill="#FCE6D2"/><text x="${x+110}" y="800" ${F} font-size="104" font-weight="800" fill="#2B1B12" text-anchor="middle">${v}</text><text x="${x+110}" y="870" ${F} font-size="40" fill="#7B6252" text-anchor="middle" direction="rtl">${l}</text>`});
+  if(d.fav)s+=`<text x="540" y="1010" ${F} font-size="50" fill="#2B1B12" text-anchor="middle" direction="rtl">הכי הרבה: ${esc(d.fav[0])} (${d.fav[1]})</text>`;
+  if(d.q&&d.q.done)s+=`<text x="540" y="1090" ${F} font-size="46" fill="#1F8A55" text-anchor="middle" direction="rtl">משימה זוגית הושלמה 🎉</text>`;
+  s+=`<text x="540" y="1210" ${F} font-size="40" fill="#7B6252" text-anchor="middle" direction="rtl">🐾 האימונים של רומי · מיקה ואלפי</text></svg>`;
+  return inline?s.replace('<svg ','<svg class="sharesvg" '):s;
+}
+async function shareStory(d){
+  const svg=shareSVG(d,false);const img=new Image();
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  await img.decode().catch(()=>{});
+  const c=document.createElement('canvas');c.width=1080;c.height=1350;c.getContext('2d').drawImage(img,0,0,1080,1350);
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)return false;
+  const file=new File([blob],`${MONTHS[d.m]}-מיקה-ואלפי.png`,{type:'image/png'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'הסיפור של '+MONTHS[d.m]});return true}}catch(e){if(e&&e.name==='AbortError')return true}
+  const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:file.name,data:blob});return true}return false;
+}
+let story=null;
+function openStory(P,y,m){
+  const d=storyData(P,y,m);if(!d)return;const S=storySlides(d);let i=0,timer=null;
+  const el=document.createElement('div');el.className='story';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','הסיפור של '+MONTHS[m]);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const show=()=>{clearTimeout(timer);const sl=S[i];
+    el.innerHTML=`<div class="st-bars">${S.map((_,k)=>`<i class="${k<i?'done':k===i?'on':''}"><b></b></i>`).join('')}</div><button class="st-x" data-st="close" aria-label="סגירה">✕</button><div class="st-slide bg${sl.bg}">${sl.h}</div>`;
+    if(!reduce)for(const n of el.querySelectorAll('[data-count]')){const to=+n.dataset.count,t0=performance.now();const tick=t=>{const f=Math.min(1,(t-t0)/900);n.textContent=Math.round(to*(1-Math.pow(1-f,3)));if(f<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+    if(!sl.share)timer=setTimeout(()=>{if(i<S.length-1){i++;show()}},6000);
+    if(sl.share&&!reduce)confetti();
+  };
+  el.addEventListener('click',async e=>{const b=e.target.closest('[data-st]');
+    if(b&&b.dataset.st==='close'){clearTimeout(timer);el.remove();story=null;return}
+    if(b&&b.dataset.st==='share'){b.disabled=true;const ok=await shareStory(d);b.disabled=false;b.textContent=ok?'נשמר / שותף ✓':'השיתוף לא עבד';return}
+    if(S[i].share)return;
+    const r=el.getBoundingClientRect();const back=e.clientX>r.left+r.width*.7; // RTL: the right edge goes back
+    if(back){if(i>0)i--}else if(i<S.length-1)i++;show()});
+  document.addEventListener('keydown',function k(e){if(!story){document.removeEventListener('keydown',k);return}if(e.key==='Escape'){clearTimeout(timer);el.remove();story=null}});
+  document.body.appendChild(el);story=el;show();
+}
+// which month's story to offer: last month during the first week, otherwise none on the home screen
+function storyOffer(P){const d=parseD(today());if(d.getDate()>7)return null;let y=d.getFullYear(),m=d.getMonth()-1;if(m<0){m=11;y--}
+  if(!logsOf(P).some(l=>l.date.startsWith(monthKey(y,m))))return null;if(ls('storySeen')===monthKey(y,m))return null;return {y,m}}
+function storyCard(P){const o=storyOffer(P);if(!o)return '';
+  return `<button class="card storycard" data-act="story" data-y="${o.y}" data-m="${o.m}"><span class="st-mini">${cat('mika','cheer')}</span><span style="display:grid;gap:2px;text-align:start"><b>הסיפור של ${MONTHS[o.m]} מוכן ✨</b><span class="muted">מיקה ואלפי סיכמו לך את החודש. לחיצה לצפייה.</span></span></button>`}
+function storyLinks(P){const d=parseD(today());const out=[];let y=d.getFullYear(),m=d.getMonth();
+  for(let k=0;k<3;k++){if(logsOf(P).some(l=>l.date.startsWith(monthKey(y,m))))out.push({y,m,cur:k===0});m--;if(m<0){m=11;y--}}
+  if(!out.length)return '';
+  return `<div class="card"><h3>הסיפורים של מיקה ואלפי</h3><div class="seg">${out.map(o=>`<button data-act="story" data-y="${o.y}" data-m="${o.m}">✨ ${MONTHS[o.m]}${o.cur?' עד עכשיו':''}</button>`).join('')}</div></div>`}
+
+// ---------- little touches: crunch and purr sounds, buzzes, fish-and-paw confetti ----------
+function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+function noiseBuf(sec){const n=Math.floor(audio.sampleRate*sec),b=audio.createBuffer(1,n,audio.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return b}
+// three quick crunchy bites
+function crunch(){if(!ST.sound)return;ensureAudio();if(!audio)return;try{
+  for(let k=0;k<3;k++){const t0=audio.currentTime+k*.11;const src=audio.createBufferSource();src.buffer=noiseBuf(.07);
+    const bp=audio.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1800+Math.random()*900;bp.Q.value=1.4;
+    const g=audio.createGain();g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.35,t0+.006);g.gain.exponentialRampToValueAtTime(.0001,t0+.065);
+    src.connect(bp);bp.connect(g);g.connect(audio.destination);src.start(t0);src.stop(t0+.08)}}catch(e){}}
+// a soft purr: low rumble pulsing ~24 times a second
+function purr(){if(!ST.sound)return;ensureAudio();if(!audio)return;try{
+  const t0=audio.currentTime,dur=1.1;const src=audio.createBufferSource();src.buffer=noiseBuf(dur);
+  const lp=audio.createBiquadFilter();lp.type='lowpass';lp.frequency.value=260;
+  const amp=audio.createGain();amp.gain.value=0;const lfo=audio.createOscillator();lfo.frequency.value=24;const depth=audio.createGain();depth.gain.value=.5;lfo.connect(depth);depth.connect(amp.gain);
+  const env=audio.createGain();env.gain.setValueAtTime(.0001,t0);env.gain.exponentialRampToValueAtTime(.9,t0+.15);env.gain.setValueAtTime(.9,t0+dur-.3);env.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  src.connect(lp);lp.connect(amp);amp.connect(env);env.connect(audio.destination);src.start(t0);lfo.start(t0);src.stop(t0+dur);lfo.stop(t0+dur)}catch(e){}}
+// confetti made of fish, paws and a few hearts
+confetti=function(){
+  if(reduceMotion)return;const c=document.createElement('canvas');c.className='confetti';document.body.appendChild(c);
+  const dpr=devicePixelRatio||1;c.width=innerWidth*dpr;c.height=innerHeight*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);
+  const cs=getComputedStyle(document.documentElement);const cols=['--glow','--accent','--good','--c1','--c2'].map(v=>cs.getPropertyValue(v).trim()).filter(Boolean);
+  const kinds=['fish','paw','paw','fish','heart','dot'];
+  const P=Array.from({length:70},()=>({x:innerWidth/2+(Math.random()-.5)*90,y:innerHeight*.35,vx:(Math.random()-.5)*9,vy:-Math.random()*10-4,r:Math.random()*6.28,vr:(Math.random()-.5)*.2,s:7+Math.random()*6,k:kinds[Math.floor(Math.random()*kinds.length)],c:cols[Math.floor(Math.random()*cols.length)]}));
+  const draw=p=>{x.fillStyle=p.c;x.beginPath();const s=p.s;
+    if(p.k==='fish'){x.ellipse(0,0,s,s*.55,0,0,7);x.moveTo(s*.8,0);x.lineTo(s*1.6,-s*.6);x.lineTo(s*1.6,s*.6);x.closePath()}
+    else if(p.k==='paw'){x.ellipse(0,s*.35,s*.6,s*.48,0,0,7);for(const [a,b] of [[-.62,-.2],[-.22,-.62],[.22,-.62],[.62,-.2]]){x.moveTo(a*s+s*.22,b*s);x.ellipse(a*s,b*s,s*.22,s*.28,0,0,7)}}
+    else if(p.k==='heart'){x.moveTo(0,s*.5);x.bezierCurveTo(-s,-.1*s,-s*.5,-s*.9,0,-s*.35);x.bezierCurveTo(s*.5,-s*.9,s,-.1*s,0,s*.5)}
+    else x.arc(0,0,s*.35,0,7);
+    x.fill()};
+  const t0=performance.now();const loop=now=>{const t=now-t0;x.clearRect(0,0,innerWidth,innerHeight);for(const p of P){p.vy+=.26;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.globalAlpha=Math.max(0,1-t/2400);draw(p);x.restore()}if(t<2400)requestAnimationFrame(loop);else c.remove()};requestAnimationFrame(loop);
+};
+// smooth switch between the two tabs where the browser supports it
+function switchTab(t){const go=()=>{ST.tab=t;render();scrollTo(0,0)};
+  if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.dataset.vt=t==='progress'?'fwd':'back';document.startViewTransition(go)}else go()}
+
 // ---------- notifications (Firebase Cloud Messaging, sent by the scheduled GitHub job) ----------
 ST.push=null; // saved settings for me
 async function loadPush(){try{ST.push=await window.__push.get()}catch(e){ST.push=null}await loadBeat();if(ST.view==='home')render()}
@@ -955,6 +1213,7 @@ function homeHTML(){
   const st=streak(P);
   h+=`<div class="weekline"><span>השבוע: <b>${done}</b> מתוך <b>${target}</b>${done>=target?' · היעד השבועי הושג':''}</span>${st?`<span><b>${st}</b> ${st===1?'שבוע':'שבועות'} ברצף</span>`:''}</div>`;
   if(ST.flash)h+=`<div class="card flash${ST.flash.big?' big':''}"><div class="flashrow">${cat(ST.flash.big?'mika':'elphie',ST.flash.big?'cheer':'peekHappy')}<div style="display:grid;gap:2px"><b>${esc(ST.flash.title)}</b>${ST.flash.sub?`<span class="muted">${esc(ST.flash.sub)}</span>`:''}</div>${ST.flash.undo?'<button class="btn sm" data-act="undo">ביטול</button>':''}</div></div>`;
+  if(tab==='today')h+=storyCard(P);
   h+=heroHTML(P,t,ws,dow,R,done,target);
   if(!ST.readOnly)h+=quickCard(P);
   if(P===ST.me&&ST.push&&routineOf(P)&&!ST.readOnly&&!pushOn()&&!ls('pushAsk')&&!ST.remindHide)h+=`<div class="card remind"><div class="flashrow">${cat('mika','peek')}<div style="display:grid;gap:2px"><h3>שמיקה תזכיר?</h3><div class="muted">התראה בטלפון בימי האימון, וגם על אימונים של ${esc(partnerName())}.</div></div></div><div style="display:flex;gap:8px"><button class="btn primary" data-act="notify" style="flex:1">להפעיל התראות</button><button class="btn ghost" data-act="remindno">לא עכשיו</button></div></div>`;
@@ -969,13 +1228,13 @@ function homeHTML(){
     if(all.length>1){const cw=coupleWeek(ws),cc=coupleCount(),both=all.length===2?'שניכם':'כולם';
       h+=`<div class="couple${cw?' on':''}">${cw?cat('mika','sitHappy','',null,['hearts'])+cat('elphie','sitHappy','',null,['hearts']):paw()}<div style="display:grid;gap:2px"><b>${cw?'שבוע זוגי!':'שבוע זוגי'}</b><span class="muted">${cw?both+' הגעתם ליעד השבוע.':'כש'+both+' מגיעים ליעד באותו שבוע, זה שבוע זוגי.'}${cc?` עד עכשיו: ${cc}.`:''}</span></div></div>`}
     h+=`</div>`}
-  if(tab==='today'){h+=catsCard(P);return h}
+  if(tab==='today'){h+=questCard()+catsCard(P);return h}
   // ---- progress tab ----
   h=h.slice(0,h.indexOf('<nav class="tabs"'))+h.slice(h.indexOf('</nav>')+6,h.indexOf('<div class="week"'));
   h+=`<nav class="tabs" aria-label="מסכים"><button data-act="tab" data-tab="today" aria-pressed="false">${icon('today')}<span>היום</span></button><button data-act="tab" data-tab="progress" aria-pressed="true">${icon('progress')}<span>ההתקדמות</span></button></nav>`;
   h+=`<div class="weekline"><span>השבוע: <b>${done}</b> מתוך <b>${target}</b>${done>=target?' · היעד השבועי הושג':''}</span>${st?`<span><b>${st}</b> ${st===1?'שבוע':'שבועות'} ברצף</span>`:''}</div>`;
   if(!logsOf(P).length)h+=`<div class="card empty-prog"><div class="flashrow">${cat('elphie','sitSleepy')}<div><h3>עוד אין מה להראות</h3><div class="muted">אחרי האימון הראשון יופיעו כאן סיכומים, הישגים והיסטוריה.</div></div></div></div>`;
-  if(logsOf(P).length){h+=monthCard(P);const A=achievements(P);const got=A.filter(a=>a.ok);const next=A.find(a=>!a.ok);
+  if(logsOf(P).length){h+=storyLinks(P)+monthCard(P);const A=achievements(P);const got=A.filter(a=>a.ok);const next=A.find(a=>!a.ok);
     h+=`<div class="card"><h3>הישגים</h3><div class="badges">${got.map(a=>`<span class="badge">★ ${esc(a.t)}</span>`).join('')}${next?`<span class="badge locked">הבא: ${esc(next.t)}${next.left>0?` (עוד ${next.left})`:''}</span>`:''}</div></div>`;
     const wks=[];for(let i=7;i>=0;i--){const w=addDays(ws,-7*i);wks.push({w,n:weekDone(P,w)})}
     h+=`<div class="card"><h3>8 השבועות האחרונים</h3><div class="weeks">${wks.map(x=>`<div class="wk"><span class="${x.n>=target?'met':x.n?'part':''}" title="שבוע ${dm(x.w)}: ${x.n} אימונים">${x.n||''}</span>${dm(x.w)}</div>`).join('')}</div><div class="muted">משבצת מלאה: היעד השבועי הושג (${target} אימונים).</div></div>`;
@@ -1097,10 +1356,11 @@ app.addEventListener('click',async e=>{
   else if(a==='notify')openNotify();
   else if(a==='ql')quickLog(b);
   else if(a==='undo')undoQuick();
-  else if(a==='tab'){ST.tab=b.dataset.tab;render();scrollTo(0,0)}
+  else if(a==='tab'){if(b.dataset.tab!==(ST.tab||'today'))switchTab(b.dataset.tab)}
   else if(a==='histall'){ST.histAll=true;render()}
   else if(a==='feed')feed(b);
-  else if(a==='pet2'){const w=b.parentElement;const sv=w.querySelector('.scene [data-who="'+b.dataset.who+'"]');if(sv){sv.classList.remove('hop');void sv.getBoundingClientRect();sv.classList.add('hop')}w.querySelector('.petbub')?.remove();const sp=document.createElement('span');sp.className='petbub';sp.textContent=['מיאו!','פררר…','עוד חטיף?','מיאו מיאו'][Math.floor(Math.random()*4)];sp.style.left=(b.offsetLeft+b.offsetWidth/2)+'px';sp.style.top=(b.offsetTop-6)+'px';w.appendChild(sp);setTimeout(()=>sp.remove(),1600)}
+  else if(a==='story'){ls('storySeen',monthKey(+b.dataset.y,+b.dataset.m));openStory(ST.who||ST.me,+b.dataset.y,+b.dataset.m);render()}
+  else if(a==='pet2'){purr();buzz(15);const w=b.parentElement;const sv=w.querySelector('.scene [data-who="'+b.dataset.who+'"]');if(sv){sv.classList.remove('hop');void sv.getBoundingClientRect();sv.classList.add('hop')}w.querySelector('.petbub')?.remove();const sp=document.createElement('span');sp.className='petbub';sp.textContent=['מיאו!','פררר…','עוד חטיף?','מיאו מיאו'][Math.floor(Math.random()*4)];sp.style.left=(b.offsetLeft+b.offsetWidth/2)+'px';sp.style.top=(b.offsetTop-6)+'px';w.appendChild(sp);setTimeout(()=>sp.remove(),1600)}
   else if(a==='pet'){const sv=b.querySelector('svg');sv.classList.remove('hop');void sv.getBoundingClientRect();sv.classList.add('hop');const row=b.parentElement;row.querySelector('.petbub')?.remove();const sp=document.createElement('span');sp.className='petbub';sp.textContent=['מיאו!','פררר…','עוד חטיף?','מיאו מיאו'][Math.floor(Math.random()*4)];sp.style.left=(b.offsetLeft+b.offsetWidth/2)+'px';row.appendChild(sp);setTimeout(()=>sp.remove(),1600)}
   else if(a==='swap')openSwap();
   else if(a==='with'){const id=b.dataset.id;r.with=r.with||[];r.with=r.with.includes(id)?r.with.filter(x=>x!==id):r.with.concat([id]);renderRun()}

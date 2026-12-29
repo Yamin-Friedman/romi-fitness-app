@@ -58,9 +58,20 @@ console.log('all plan tests passed');
   const o = plan({ settings: S, routines: R, profiles: P, logs: [...two.map(l => ({ ...l, date: l.date === '2026-12-27' ? '2026-12-29' : '2026-12-31' }))], state: st0 }, Date.UTC(2027, 0, 2, 18, 5));
   assert.deepEqual(o.messages.map(m => m.uid + ':' + m.tag), ['r:summary-2026-12-27', 'y:summary-2026-12-27']);
   assert.match(o.messages[0].body, /2 מתוך 2.*שבוע מלא.*Yamin: 0 מתוך 3/);
-  assert.match(o.messages[0].title, /איזה שבוע/);
+  assert.match(o.messages[0].title, /איזה שבוע|חוגגים/);
+  assert.equal(o.messages[0].image, 'summary');
   assert.equal(plan({ settings: S, routines: R, profiles: P, logs: [], state: { r: { ...st0.r, ...o.state.r }, y: { ...st0.y, ...o.state.y } } }, Date.UTC(2027, 0, 2, 18, 35)).messages.length, 0);
   // summary toggle off
   assert.equal(plan({ settings: { r: { ...S.r, summary: false } }, routines: R, profiles: P, logs: [], state: st0 }, Date.UTC(2027, 0, 2, 18, 5)).messages.length, 0);
   console.log('make-up / close-week / summary tests passed');
+}
+
+// every kind has a picture and the text varies across days
+{
+  const S = { r: { on: true, tokens: ['x'], time: '18:00', tz: 'Asia/Jerusalem' } }, R = { r: { days: { 0: 'homeA', 1: 'homeA', 2: 'homeA', 3: 'homeA', 4: 'homeA', 5: 'homeA', 6: 'homeA' } } };
+  const titles = new Set();
+  for (let d = 0; d < 14; d++) { const o = plan({ settings: S, routines: R, profiles: {}, logs: [], state: { r: { init: 1, logsAt: 9e12, cheersAt: 9e12 } } }, Date.UTC(2027, 0, 3 + d, 16, 5));
+    for (const m of o.messages.filter(m => m.tag.startsWith('workout'))) { assert.equal(m.image, 'weights'); assert.match(m.title, /משקולות בבית א׳/); titles.add(m.title); } }
+  assert.ok(titles.size >= 3, 'titles vary: ' + titles.size);
+  console.log('variety + picture tests passed (' + titles.size + ' different titles over 14 days)');
 }
