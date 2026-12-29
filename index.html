@@ -232,6 +232,66 @@ ol.steps{text-align:start;margin:0;padding-inline-start:22px;display:grid;gap:8p
 .qrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.qchip{border:1px solid var(--line);background:var(--sunk);color:var(--ink);border-radius:999px;padding:10px 14px;font-weight:700;font-size:16px;display:inline-flex;gap:6px;align-items:center}.qchip svg{width:18px;height:18px}.qchip.ghost{background:transparent;font-weight:600}.qchip:disabled{opacity:.5}.flashrow>.btn{margin-inline-start:auto;flex:none}
 .top{gap:8px}.top h1{flex:1;min-width:0;font-size:clamp(19px,5.6vw,22px)}.top .spacer{display:none}.top .iconbtn{flex:none}
 html,body{overflow-x:hidden}
+
+/* ---- the cats' room colours ---- */
+:root{--sc-wall:#FDEBDA;--sc-floor:#E8C5A4;--sc-base:#DDAE86;--sc-sky:#BFE3F5;--sc-sun:#FFD45C;--sc-wood:#C98B5A;--sc-wood2:#DDA273;--sc-couch:#6FAE9F;--sc-couch2:#86C2B3;--sc-rug:#F4BFA6}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--sc-wall:#3A2B24;--sc-floor:#2B201B;--sc-base:#4A372D;--sc-sky:#2A3B60;--sc-sun:#F1E4B2;--sc-wood:#7A5238;--sc-wood2:#8E6244;--sc-couch:#3E6C64;--sc-couch2:#4C8076;--sc-rug:#563832}}
+:root[data-theme="dark"]{--sc-wall:#3A2B24;--sc-floor:#2B201B;--sc-base:#4A372D;--sc-sky:#2A3B60;--sc-sun:#F1E4B2;--sc-wood:#7A5238;--sc-wood2:#8E6244;--sc-couch:#3E6C64;--sc-couch2:#4C8076;--sc-rug:#563832}
+
+/* ---- header: one line, drawn icons ---- */
+.top{gap:6px}
+.top h1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(18px,5.3vw,22px)}
+.title-cats{flex:none}.title-cats .cat{width:27px}.title-cats .cat+.cat{margin-inline-start:-7px}
+.iconbtn.ib{width:38px;height:38px;padding:0;display:grid;place-items:center;flex:none;color:var(--ink)}
+.ico{width:22px;height:22px;display:block}
+
+/* ---- bottom tabs ---- */
+.app{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+.tabs{position:fixed;inset:auto 0 0 0;z-index:20;display:flex;justify-content:center;gap:8px;background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 16px calc(6px + env(safe-area-inset-bottom,0px));direction:rtl}
+.tabs button{flex:1;max-width:220px;border:0;background:none;display:grid;justify-items:center;gap:1px;padding:6px 4px;border-radius:14px;color:var(--muted);font-weight:700;font-size:13px}
+.tabs button[aria-pressed="true"]{color:var(--accent);background:var(--sunk)}
+.tabs .ico{width:24px;height:24px}
+
+/* ---- pictures in the big card: art in the left column beside the title ---- */
+.hero:has(>.heroart){grid-template-columns:1fr auto;column-gap:6px}
+.hero>*{grid-column:1/-1}
+.hero>.heroart{grid-column:2;grid-row:1/span 3;align-self:start;width:104px;margin:-8px -6px 0 0}
+.hero>.eyebrow,.hero>h2,.hero>.meta{grid-column:1}
+.hero>.heroart.two{width:132px;display:flex}.heroart.two .cat{width:50%}
+.hero>.heroart.wide{width:120px;margin-top:4px}
+.heroart .cat{width:100%}
+.hero.calm>.heroart.rest{grid-column:1/-1;grid-row:auto;width:min(260px,80%);margin:0 auto;justify-self:center}
+.hero.calm>h2,.hero.calm>.muted{text-align:center}
+
+/* ---- the room scene ---- */
+.sceneWrap{position:relative}
+.scene{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line)}
+.pethit{position:absolute;border:0;background:transparent;border-radius:14px;padding:0;cursor:pointer}
+.pethit:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sceneWrap .petbub{transform:translate(-50%,-100%)}
+.empty-prog .cat{width:70px}
+
+/* ---- small, gentle motion ---- */
+@media (prefers-reduced-motion:no-preference){
+  .cat .eyes{transform-box:fill-box;transform-origin:center;animation:blink 5.2s infinite}
+  .catscard [data-who="mika"] .eyes,.heroart .cat+.cat .eyes,.title-cats .cat+.cat .eyes{animation-delay:-2.1s;animation-duration:6.3s}
+  @keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+  .cat .tail{animation:wag 3s ease-in-out infinite}
+  @keyframes wag{50%{transform:rotate(-7deg)}}
+  .walker .legs{transform-box:view-box;transform-origin:66px 92px;animation:stride .5s ease-in-out infinite alternate}
+  .walker .legs.b{animation-direction:alternate-reverse}
+  @keyframes stride{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+  .walker{animation:trot .5s ease-in-out infinite alternate}
+  @keyframes trot{to{transform:translateY(-2px)}}
+  .cat.bounce{animation:bounce 1.8s ease-in-out infinite;transform-origin:50% 100%}
+  .heroart .cat.bounce+.cat.bounce{animation-delay:-.9s}
+  @keyframes bounce{50%{transform:translateY(-4px)}}
+  .scene .placed{transform-box:fill-box;transform-origin:50% 100%}
+  .scene .placed.hop,.sceneWrap.hopnow .placed{animation:hop .55s ease-out 2}
+  .sceneWrap.hopnow [data-who="mika"]{animation-delay:.15s}
+}
+
+.qrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qchip{justify-content:center}
 </style>
 </head>
 <body>
@@ -414,7 +474,7 @@ function ids(){const s=new Set(ST.people);if(ST.me)s.add(ST.me);for(const l of S
 let lastKey='';
 async function changed(){const all=ids();const k=all.join(',');if(ST.user&&k!==lastKey){lastKey=k;try{ST.profiles=await ST.user.profiles(all)}catch(e){}}if(ST.view!=='run')render()}
 async function write(fn){try{await fn();return true}catch(e){ST.err=e&&(e.code==='quota_exceeded'||e.code==='resource-exhausted')?'המאגר מלא. כדאי למחוק אימונים ישנים.':e&&(e.code==='invalid_argument'||e.code==='permission-denied')?'השמירה נדחתה: לחשבון הזה אין הרשאה.':'השמירה נכשלה, אפשר לנסות שוב.';render();return false}}
-function flash(title,sub,big){ST.flash={title,sub:sub||'',big:!!big};if(big)confetti();setTimeout(()=>{ST.flash=null;if(ST.view==='home')render()},big?9000:6000)}
+function flash(title,sub,big){ST.flash={title,sub:sub||'',big:!!big,at:Date.now()};if(big)confetti();setTimeout(()=>{ST.flash=null;if(ST.view==='home')render()},big?9000:6000)}
 
 // ---------- sounds ----------
 
@@ -446,7 +506,7 @@ function catHead(who,eyes,mouth){
   s+=`</g><ellipse cx="60" cy="52" rx="32" ry="27" fill="none" stroke="${OL}" stroke-width="2.5"/>`;
   if(eyes==='happy')s+=`<g stroke="${OL}" stroke-width="2.6" fill="none" stroke-linecap="round"><path d="M41 54 Q47 46 53 54"/><path d="M67 54 Q73 46 79 54"/></g>`;
   else if(eyes==='closed')s+=`<g stroke="${who==='mika'?'#F7EBDD':OL}" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M41 52 Q47 57 53 52"/></g><g stroke="${OL}" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M67 52 Q73 57 79 52"/></g>`;
-  else for(const x of [47,73])s+=`<ellipse cx="${x}" cy="52" rx="5.6" ry="6.6" fill="${c.eye}" stroke="${OL}" stroke-width="1.5"/><ellipse cx="${x}" cy="52.5" rx="2" ry="5" fill="#1E1A14"/><circle cx="${x+1.6}" cy="49.6" r="1.5" fill="#fff"/>`;
+  else{s+='<g class="eyes">';for(const x of [47,73])s+=`<ellipse cx="${x}" cy="52" rx="5.6" ry="6.6" fill="${c.eye}" stroke="${OL}" stroke-width="1.5"/><ellipse cx="${x}" cy="52.5" rx="2" ry="5" fill="#1E1A14"/><circle cx="${x+1.6}" cy="49.6" r="1.5" fill="#fff"/>`;s+='</g>'}
   if(eyes==='happy')s+=`<ellipse cx="40" cy="63" rx="5" ry="3" fill="${PINK}" opacity=".7"/><ellipse cx="80" cy="63" rx="5" ry="3" fill="${PINK}" opacity=".7"/>`;
   s+=`<path d="M56.5 61.5 L63.5 61.5 L60 65.5 Z" fill="${NOSE}" stroke="${OL}" stroke-width="1" stroke-linejoin="round"/>`;
   s+=mouth==='open'?`<path d="M55.5 68 Q60 76 64.5 68 Z" fill="#D9536F" stroke="${OL}" stroke-width="1.3" stroke-linejoin="round"/><path d="M60 65.5 L60 68" stroke="${OL}" stroke-width="1.3"/>`
@@ -454,9 +514,9 @@ function catHead(who,eyes,mouth){
   s+=`<g stroke="${OL}" stroke-width="1" opacity=".55" stroke-linecap="round"><path d="M44 64 L21 60"/><path d="M44 67 L21 69"/><path d="M76 64 L99 60"/><path d="M76 67 L99 69"/></g>`;
   return s;
 }
-function catTail(c,d,who){let s=`<path d="${d}" fill="none" stroke="${OL}" stroke-width="12.5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c.tail}" stroke-width="8" stroke-linecap="round"/>`;
+function catTail(c,d,who,origin){let s=`<g class="tail" style="transform-origin:${origin||'84px 108px'}"><path d="${d}" fill="none" stroke="${OL}" stroke-width="12.5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c.tail}" stroke-width="8" stroke-linecap="round"/>`;
   if(who==='elphie')s+=`<path d="${d}" fill="none" stroke="${c.stripe}" stroke-width="8" stroke-dasharray="4 6"/>`;
-  else s+=`<path d="${d}" fill="none" stroke="#2D2420" stroke-width="8" stroke-dasharray="5 14" stroke-dashoffset="-6"/>`;return s}
+  else s+=`<path d="${d}" fill="none" stroke="#2D2420" stroke-width="8" stroke-dasharray="5 14" stroke-dashoffset="-6"/>`;return s+'</g>'}
 // pose: sit | cheer | peek | sleep | face
 function cat(who,pose,cls,label,acc){
   const c=CAT[who];let s='',vb='0 6 120 117';
@@ -468,7 +528,7 @@ function cat(who,pose,cls,label,acc){
     if(who==='mika')s+=`<ellipse cx="88" cy="70" rx="22" ry="15" fill="#F0974A"/><ellipse cx="64" cy="64" rx="15" ry="9" fill="#2D2420"/><ellipse cx="104" cy="88" rx="9" ry="10" fill="#2D2420"/>`;
     else s+=`<g stroke="${c.stripe}" stroke-width="3.2" fill="none" stroke-linecap="round"><path d="M56 58 Q63 82 57 108"/><path d="M71 58 Q78 84 72 110"/><path d="M86 60 Q93 84 87 108"/><path d="M100 66 Q105 84 100 102"/></g>`;
     s+=`</g><ellipse cx="66" cy="84" rx="44" ry="25" fill="none" stroke="${OL}" stroke-width="2.5"/>`;
-    s+=catTail(c,'M106 94 C100 112 56 114 34 104',who);
+    s+=catTail(c,'M106 94 C100 112 56 114 34 104',who,'106px 94px');
     s+=`<g transform="translate(38 82) rotate(-10) scale(.62) translate(-60 -52)">${catHead(who,'closed')}</g>`;
     s+=`<g class="zz" fill="var(--muted)" style="font:700 13px var(--f-body)"><text x="14" y="50">z</text><text x="22" y="40" style="font-size:10px">z</text></g>`}
   else {const cheer=pose==='cheer';const eyes=cheer||pose==='sitHappy'?'happy':pose==='sitSleepy'?'closed':'open';
@@ -570,7 +630,8 @@ function outfits(P){const A=achievements(P);const ok=new Set(A.filter(a=>a.ok).m
   for(const x of list)if(ok.has(x.a)){if(x.cat==='both'){acc.mika.push(x.item);acc.elphie.push(x.item)}else acc[x.cat].push(x.item)}
   const nx=list.find(x=>!ok.has(x.a));return {acc,next:nx,nextA:nx&&A.find(a=>a.id===nx.a)}}
 function catsCard(P){const o=outfits(P);const mood=MOOD[moodOf(P)];const treats=logsOf(P).length;
-  return `<div class="card catscard"><h3>מיקה ואלפי</h3><div class="catrow"><button class="petcat" data-act="pet" aria-label="ללטף את מיקה">${cat('mika',mood.m,'',null,o.acc.mika)}</button><button class="petcat" data-act="pet" aria-label="ללטף את אלפי">${cat('elphie',mood.e,'',null,o.acc.elphie)}</button></div>
+  const hop=ST.flash&&Date.now()-(ST.flash.at||0)<1500?' hopnow':'';
+  return `<div class="card catscard"><h3>מיקה ואלפי</h3><div class="sceneWrap${hop}">${scene(P,o,mood)}<button class="pethit" data-act="pet2" data-who="elphie" style="left:14%;top:30%;width:34%;height:48%" aria-label="ללטף את אלפי"></button><button class="pethit" data-act="pet2" data-who="mika" style="left:68%;top:26%;width:28%;height:42%" aria-label="ללטף את מיקה"></button></div>
   <div class="moodline">${esc(mood.line)}</div>
   <div class="treats">${fish()}<span><b>${treats}</b> ${treats===1?'חטיף':'חטיפים'}</span><span class="muted">· כל אימון הוא חטיף לחתולים</span></div>
   ${o.next?`<div class="nextprize">הפרס הבא: <b>${esc(o.next.t)}</b>, על ${esc(o.nextA.t)}${o.nextA.left>0?` (עוד ${o.nextA.left})`:''}</div>`:`<div class="nextprize">כל הפרסים נפתחו!</div>`}</div>`}
@@ -618,10 +679,10 @@ function openReminder(){const P=ST.me;const R=routineOf(P);if(!R||!ST.dl)return;
 function miniWeek(){return `<div class="week" style="width:100%;max-width:300px">${DL.map((l,i)=>`<div class="wd"><span>${l}</span><span class="dot ${i===1||i===3?'done':i===5?'plan':''}">${i===1||i===3?paw():''}</span></div>`).join('')}</div>`}
 const GUIDE=[
  {art:()=>`<div class="duo">${cat('mika','peek')}${cat('elphie','peek')}</div>`,h:'היי! אנחנו מיקה ואלפי',p:'האפליקציה הזאת עוזרת להתאמן באופן קבוע, בלי לחשוב יותר מדי. ככה זה עובד:'},
- {art:miniWeek,h:'1. בוחרים ימים',p:'בכפתור "התוכנית" בוחרים באילו ימים מתאמנים. מספר הימים הוא היעד השבועי, ו-2–3 ימים זו התחלה מצוינת. אפשר גם להוסיף תזכורת ביומן של הטלפון.'},
+ {art:miniWeek,h:'1. בוחרים ימים',p:'בכפתור היומן למעלה בוחרים באילו ימים מתאמנים. מספר הימים הוא היעד השבועי, ו-2–3 ימים זו התחלה מצוינת. בכפתור הפעמון מפעילים התראות.'},
  {art:()=>`<div style="width:100%;max-width:280px;display:grid;gap:8px">${cat('mika','sit','gcat')}<span class="go" style="display:block">להתחיל</span></div>`,h:'2. לוחצים "להתחיל"',p:'ביום אימון, האימון כבר מחכה במסך הראשי. בוחרים כמה אנרגיה יש, והאפליקציה מלווה צעד אחרי צעד: טיימר, סטים, מנוחה ואיזה משקל לקחת. תרגיל לא נוח? אפשר להחליף אותו.'},
- {art:()=>`<div class="duo">${cat('mika','sitHappy','',null,['scarf'])}${cat('elphie','sitHappy','',null,['band'])}</div>`,h:'3. כל תנועה נחשבת',p:'יוגה, ריקוד או הליכה עם חברה? רושמים ב"עשית משהו אחר". כל אימון הוא חטיף לחתולים, והישגים פותחים להם אביזרים. האימונים גם מתקדמים לאט עם הזמן.'},
- {art:()=>`<div class="duo">${cat('mika','cheer')}${cat('elphie','cheer')}</div>`,h:'4. ביחד',p:'רואים את השבוע של השני ושולחים כיף. שבוע ששניכם מגיעים בו ליעד הוא שבוע זוגי. את המדריך הזה אפשר לפתוח שוב בכפתור ה-?.'}
+ {art:()=>`<div class="duo">${cat('mika','sitHappy','',null,['scarf'])}${cat('elphie','sitHappy','',null,['band'])}</div>`,h:'3. כל תנועה נחשבת',p:'יוגה, ריקוד או הליכה עם חברה? רושמים בלחיצה אחת ב"מה עשית היום?". כל אימון הוא חטיף לחתולים, והישגים פותחים להם אביזרים. האימונים גם מתקדמים לאט עם הזמן.'},
+ {art:()=>`<div class="duo">${cat('mika','cheer')}${cat('elphie','cheer')}</div>`,h:'4. ביחד',p:'רואים את השבוע של השני ושולחים כיף. שבוע ששניכם מגיעים בו ליעד הוא שבוע זוגי. סיכומים, הישגים והיסטוריה נמצאים בלשונית "ההתקדמות" למטה. את המדריך הזה אפשר לפתוח שוב בכפתור ה-?.'}
 ];
 function openGuide(i){ls('guide','1');ST.guideShown=true;
   const body=()=>{const g=GUIDE[i];const last=i===GUIDE.length-1;return `<div class="guide"><div class="art">${g.art()}</div><h2>${esc(g.h)}</h2><p class="muted" style="margin:0;font-size:16px">${esc(g.p)}</p>
@@ -630,6 +691,101 @@ function openGuide(i){ls('guide','1');ST.guideShown=true;
   openSheet(body(),e=>{const b=e.target.closest('button');if(!b)return;const g=b.dataset.g;
     if(g==='next'){i++}else if(g==='prev'){i--}else if(g==='skip'||g==='done'){return closeSheet()}else return;
     sheet.querySelector('.sheet').innerHTML=body()})}
+
+// ---------- art: the cats' room, a picture per workout, icons ----------
+// extra props the cats can hold or wear (drawn in the cat's own 120-wide space, head at 60,52)
+Object.assign(ACCDRAW,{
+ lift:`<g transform="translate(96 47) rotate(-8)"><line x1="-13" y1="0" x2="13" y2="0" stroke="${OL}" stroke-width="3"/><rect x="-19" y="-8" width="8" height="16" rx="2.5" fill="var(--prop)" stroke="${OL}" stroke-width="2"/><rect x="11" y="-8" width="8" height="16" rx="2.5" fill="var(--prop)" stroke="${OL}" stroke-width="2"/></g>`,
+ towel:`<path d="M36 74 Q60 88 84 74 L85 82 Q60 96 35 82 Z" fill="#FFFFFF" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><path d="M40 79 Q60 91 80 79" fill="none" stroke="var(--c2)" stroke-width="2.4"/><path d="M42 80 L38 104 L48 104 L50 84 Z" fill="#FFFFFF" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><path d="M39 98 L48 98" stroke="var(--c2)" stroke-width="2.4"/>`,
+ bottle:`<g transform="translate(103 92)"><rect x="-6" y="-2" width="12" height="25" rx="4" fill="#8FD3F4" stroke="${OL}" stroke-width="2"/><rect x="-4" y="-8" width="8" height="7" rx="1.5" fill="var(--c2)" stroke="${OL}" stroke-width="2"/><path d="M-6 8 L6 8" stroke="#fff" stroke-width="2" opacity=".7"/></g>`,
+ mat:`<rect x="14" y="114" width="92" height="8" rx="4" fill="var(--c1)" stroke="${OL}" stroke-width="2"/>`
+});
+// a walking cat, side view, facing the start of the line (left)
+function walkCat(who,acc,leash){
+  const c=CAT[who],id='wb'+(++catN);const body='<ellipse cx="66" cy="84" rx="32" ry="16"/>';
+  let s=catTail(c,'M94 80 C108 74 112 58 106 46',who,'94px 80px');
+  const leg=(x,a)=>`<g transform="rotate(${a} ${x} 92)"><path d="M${x} 90 L${x} 112" stroke="${OL}" stroke-width="11" stroke-linecap="round"/><path d="M${x} 90 L${x} 112" stroke="${c.base}" stroke-width="6.5" stroke-linecap="round"/></g>`;
+  s+=`<g class="legs b">${leg(48,14)}${leg(84,-14)}</g>`;
+  s+=`<ellipse cx="66" cy="84" rx="32" ry="16" fill="${c.base}"/><clipPath id="${id}">${body}</clipPath><g clip-path="url(#${id})">`;
+  if(who==='mika')s+=`<ellipse cx="80" cy="76" rx="16" ry="11" fill="#F0974A"/><ellipse cx="56" cy="74" rx="10" ry="7" fill="#2D2420"/>`;
+  else s+=`<ellipse cx="62" cy="96" rx="24" ry="7" fill="${c.light}"/><g stroke="${c.stripe}" stroke-width="3" fill="none" stroke-linecap="round"><path d="M58 69 Q62 80 58 92"/><path d="M70 69 Q74 80 70 92"/><path d="M82 70 Q86 80 83 90"/></g>`;
+  s+=`</g><ellipse cx="66" cy="84" rx="32" ry="16" fill="none" stroke="${OL}" stroke-width="2.5"/>`;
+  s+=`<g class="legs f">${leg(42,-12)}${leg(78,12)}</g>`;
+  if(leash)s+=`<path d="M30 78 Q12 52 -6 14" fill="none" stroke="var(--on-hero)" stroke-width="2.6" stroke-linecap="round" opacity=".75"/><path d="M26 72 Q34 80 46 74" fill="none" stroke="var(--c2)" stroke-width="5" stroke-linecap="round"/>`;
+  s+=`<g transform="translate(36 60) scale(.72) translate(-60 -52)">${catHead(who,'open')}${(acc||[]).map(a=>ACCDRAW[a]||'').join('')}</g>`;
+  return `<svg class="cat walker" viewBox="0 6 120 117" aria-hidden="true">${s}</svg>`;
+}
+// put a cat svg inside another svg at (x,y) sized (w,h), bottom-aligned
+function place(svg,x,y,w,h,extra){return `<g class="placed" ${extra||''}>`+svg.replace('<svg class="cat',`<svg x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet" class="cat`)+'</g>'}
+
+// The cats' room: Elphie on the couch, Mika in the open drawer (like in the photos).
+function scene(P,o,mood){
+  const mikaEyes=mood.m==='sitHappy'?'peekHappy':'peek';
+  const elphieSleeps=mood.e==='sitSleepy';
+  // prizes that don't fit a peeking cat go on the shelf
+  const shelf=[];if(o.acc.mika.includes('db'))shelf.push('db');if(o.acc.mika.includes('medal'))shelf.push('medal');if(o.acc.elphie.includes('medal'))shelf.push('medal2');
+  const mikaAcc=o.acc.mika.filter(a=>!['db','medal'].includes(a));
+  let s=`<rect x="0" y="0" width="340" height="160" fill="var(--sc-wall)"/><rect x="0" y="158" width="340" height="40" fill="var(--sc-floor)"/><rect x="0" y="154" width="340" height="6" fill="var(--sc-base)"/>`;
+  // window
+  s+=`<g><rect x="146" y="16" width="62" height="58" rx="6" fill="var(--sc-sky)" stroke="var(--sc-wood)" stroke-width="5"/><path d="M177 18 L177 72 M148 45 L206 45" stroke="var(--sc-wood)" stroke-width="3.5"/><circle cx="194" cy="30" r="6" fill="var(--sc-sun)"/><path d="M152 64 Q160 56 168 62 Q174 58 180 63" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".8"/></g>`;
+  // shelf with a plant and any trophies
+  s+=`<rect x="26" y="48" width="96" height="6" rx="2" fill="var(--sc-wood)"/><path d="M34 54 L38 62 M114 54 L110 62" stroke="var(--sc-wood)" stroke-width="3"/>`;
+  s+=`<g transform="translate(40 30)"><path d="M-6 6 L6 6 L4 18 L-4 18 Z" fill="var(--prop)" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"/><path d="M0 6 Q-10 -4 -8 -10 Q-2 -6 0 6 Q2 -10 8 -12 Q8 -2 0 6" fill="#6FB46F" stroke="${OL}" stroke-width="1.4" stroke-linejoin="round"/></g>`;
+  let sx=62;for(const it of shelf){
+    if(it==='db')s+=`<g transform="translate(${sx} 42)"><line x1="0" y1="0" x2="14" y2="0" stroke="${OL}" stroke-width="2.5"/><rect x="-3" y="-5" width="6" height="10" rx="2" fill="var(--prop)" stroke="${OL}" stroke-width="1.8"/><rect x="11" y="-5" width="6" height="10" rx="2" fill="var(--prop)" stroke="${OL}" stroke-width="1.8"/></g>`;
+    else s+=`<g transform="translate(${sx+6} 36)"><path d="M-5 -8 L0 2 L5 -8" fill="none" stroke="${it==='medal'?'#E0474C':'#4A6FD0'}" stroke-width="3.5"/><circle cx="0" cy="6" r="6" fill="#F6C945" stroke="${OL}" stroke-width="1.8"/></g>`;
+    sx+=22}
+  // couch
+  s+=`<ellipse cx="96" cy="168" rx="92" ry="9" fill="var(--sc-rug)"/>`;
+  s+=`<rect x="22" y="92" width="148" height="44" rx="14" fill="var(--sc-couch)" stroke="${OL}" stroke-width="2.5"/>`;
+  s+=`<rect x="28" y="124" width="136" height="26" rx="8" fill="var(--sc-couch2)" stroke="${OL}" stroke-width="2.5"/><path d="M96 126 L96 148" stroke="${OL}" stroke-width="2" opacity=".5"/>`;
+  s+=`<rect x="10" y="108" width="26" height="44" rx="11" fill="var(--sc-couch)" stroke="${OL}" stroke-width="2.5"/><rect x="156" y="108" width="26" height="44" rx="11" fill="var(--sc-couch)" stroke="${OL}" stroke-width="2.5"/>`;
+  s+=`<path d="M22 152 L20 160 M170 152 L172 160" stroke="${OL}" stroke-width="4" stroke-linecap="round"/>`;
+  // Elphie on the cushion
+  s+=elphieSleeps?place(cat('elphie','sleep','',null),48,82,96,52,'data-who="elphie"'):place(cat('elphie',mood.e,'',null,o.acc.elphie),58,62,74,66,'data-who="elphie"');
+  // dresser with the top drawer pulled out, Mika inside
+  s+=`<rect x="226" y="64" width="98" height="8" rx="3" fill="var(--sc-wood2)" stroke="${OL}" stroke-width="2.2"/>`;
+  s+=`<rect x="230" y="72" width="90" height="84" fill="var(--sc-wood)" stroke="${OL}" stroke-width="2.2"/>`;
+  s+=`<rect x="238" y="80" width="74" height="26" rx="2" fill="#2A1A12" opacity=".75"/>`;
+  s+=`<rect x="238" y="122" width="74" height="26" rx="3" fill="var(--sc-wood2)" stroke="${OL}" stroke-width="2"/><circle cx="275" cy="135" r="3" fill="${OL}"/>`;
+  s+=`<path d="M238 106 L230 116 M312 106 L320 116" stroke="${OL}" stroke-width="2.2"/><path d="M238 80 L238 106 L230 116 L230 92 Z M312 80 L312 106 L320 116 L320 92 Z" fill="var(--sc-wood2)" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`;
+  s+=place(cat('mika',mikaEyes,'',null,mikaAcc),236,50,78,70,'data-who="mika"');
+  s+=`<rect x="226" y="113" width="98" height="30" rx="3" fill="var(--sc-wood2)" stroke="${OL}" stroke-width="2.4"/><circle cx="275" cy="128" r="3.4" fill="${OL}"/>`;
+  s+=`<path d="M232 156 L232 162 M318 156 L318 162" stroke="${OL}" stroke-width="4" stroke-linecap="round"/>`;
+  // treat bowl
+  s+=`<g transform="translate(200 166)"><path d="M-14 -6 L14 -6 L10 4 L-10 4 Z" fill="var(--c2)" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><path d="M-9 -7 Q-4 -12 0 -8 Q4 -12 9 -7" fill="#F6C945" stroke="${OL}" stroke-width="1.4"/></g>`;
+  return `<svg class="scene" viewBox="0 0 340 180" role="img" aria-label="מיקה במגירה ואלפי על הספה">${s}</svg>`;
+}
+
+// A picture for the day's workout, shown in the big card.
+function heroArt(kind){
+  const two=(a,b)=>`<div class="heroart two">${a}${b}</div>`;
+  if(kind==='weights')return `<div class="heroart">${cat('mika','cheer','bounce','מיקה מרימה משקולת',['band','lift'])}</div>`;
+  if(kind==='walk')return `<div class="heroart wide">${walkCat('elphie',[],true)}</div>`;
+  if(kind==='gym')return two(cat('mika','sitHappy','',null,['towel']),cat('elphie','sit','',null,['band','bottle']));
+  if(kind==='stretch')return `<div class="heroart">${cat('elphie','cheer','',null,['mat'])}</div>`;
+  if(kind==='done')return two(cat('mika','cheer','bounce'),cat('elphie','cheer','bounce'));
+  if(kind==='makeup')return `<div class="heroart">${cat('elphie','sitHappy','bounce')}</div>`;
+  if(kind==='rest')return `<div class="heroart wide rest">${restCouch()}</div>`;
+  return '';
+}
+function heroKind(wid){return /^(homeA|homeB|circuit)$/.test(wid)?'weights':/walk|Walk/.test(wid)?'walk':wid==='gym'?'gym':wid==='stretch'?'stretch':'weights'}
+function restCouch(){
+  let s=`<rect x="6" y="40" width="148" height="34" rx="12" fill="var(--sc-couch)" stroke="${OL}" stroke-width="2.5"/><rect x="12" y="66" width="136" height="22" rx="8" fill="var(--sc-couch2)" stroke="${OL}" stroke-width="2.5"/><rect x="0" y="54" width="22" height="38" rx="10" fill="var(--sc-couch)" stroke="${OL}" stroke-width="2.5"/><rect x="138" y="54" width="22" height="38" rx="10" fill="var(--sc-couch)" stroke="${OL}" stroke-width="2.5"/>`;
+  s+=place(cat('elphie','sleep'),18,30,74,48)+place(cat('mika','sleep'),74,32,70,46);
+  return `<svg class="cat restscene" viewBox="0 0 160 96" role="img" aria-label="מיקה ואלפי ישנים על הספה">${s}</svg>`;
+}
+
+// line icons for the header and tabs
+const ICON={
+ plan:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10 H20.5 M8 3 V7 M16 3 V7"/><circle cx="8.5" cy="14.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="14.5" r="1.2" fill="currentColor" stroke="none"/>',
+ bell:'<path d="M6 16 V11 a6 6 0 0 1 12 0 V16 L19.5 18 H4.5 Z"/><path d="M10 20.5 a2 2 0 0 0 4 0"/>',
+ belloff:'<path d="M6 16 V11 a6 6 0 0 1 12 0 V16 L19.5 18 H4.5 Z"/><path d="M10 20.5 a2 2 0 0 0 4 0"/><path d="M4 4 L20 20"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5 a2.6 2.6 0 1 1 3.4 2.5 c-.6 .3 -.9 .8 -.9 1.5 V14.5"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor" stroke="none"/>',
+ today:'<path d="M4 11 L12 4 L20 11 V20 H14.5 V14 H9.5 V20 H4 Z"/>',
+ progress:'<path d="M4 20 H20"/><rect x="5.5" y="12" width="3.5" height="6" rx="1"/><rect x="10.5" y="8" width="3.5" height="10" rx="1"/><rect x="15.5" y="4" width="3.5" height="14" rx="1"/>'
+};
+function icon(n){return `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`}
 
 // ---------- notifications (Firebase Cloud Messaging, sent by the scheduled GitHub job) ----------
 ST.push=null; // saved settings for me
@@ -724,7 +880,9 @@ function render(){
 function homeHTML(){
   const P=ST.who||ST.me,t=today(),ws=weekStart(t),dow=parseD(t).getDay();
   const R=routineOf(P);const all=ids();
-  let h=`<div class="top"><span class="title-cats">${cat('mika','face')}${cat('elphie','face')}</span><h1>האימונים של רומי</h1><span class="spacer"></span>${ST.readOnly?'':`<button class="iconbtn" data-act="plan">התוכנית</button>`}<button class="iconbtn q" data-act="notify" aria-label="התראות">${pushOn()?'🔔':'🔕'}</button><button class="iconbtn q" data-act="guide" aria-label="איך זה עובד">?</button></div>`;
+  const tab=ST.tab||'today';
+  let h=`<div class="top"><span class="title-cats">${cat('mika','face')}${cat('elphie','face')}</span><h1>האימונים של רומי</h1>${ST.readOnly?'':`<button class="iconbtn ib" data-act="plan" aria-label="התוכנית השבועית" title="התוכנית">${icon('plan')}</button>`}<button class="iconbtn ib" data-act="notify" aria-label="התראות" title="התראות">${icon(typeof pushOn==='function'&&pushOn()?'bell':'belloff')}</button><button class="iconbtn ib" data-act="guide" aria-label="איך זה עובד" title="עזרה">${icon('help')}</button></div>`;
+  h+=`<nav class="tabs" aria-label="מסכים"><button data-act="tab" data-tab="today" aria-pressed="${tab==='today'}">${icon('today')}<span>היום</span></button><button data-act="tab" data-tab="progress" aria-pressed="${tab==='progress'}">${icon('progress')}<span>ההתקדמות</span></button></nav>`;
   if(all.length>1)h+=`<div class="people">${all.map(id=>`<button class="chip" data-act="who" data-id="${esc(id)}" aria-pressed="${id===P}">${av(id)}<span>${esc(name(id))}</span></button>`).join('')}</div>`;
   if(ST.err)h+=`<div class="err">${esc(ST.err)}</div>`;
   if(ST.readOnly)h+=`<div class="muted">יש לך הרשאת צפייה בלבד, אז אי אפשר לשמור.</div>`;
@@ -754,14 +912,18 @@ function homeHTML(){
     if(all.length>1){const cw=coupleWeek(ws),cc=coupleCount(),both=all.length===2?'שניכם':'כולם';
       h+=`<div class="couple${cw?' on':''}">${cw?cat('mika','sitHappy','',null,['hearts'])+cat('elphie','sitHappy','',null,['hearts']):paw()}<div style="display:grid;gap:2px"><b>${cw?'שבוע זוגי!':'שבוע זוגי'}</b><span class="muted">${cw?both+' הגעתם ליעד השבוע.':'כש'+both+' מגיעים ליעד באותו שבוע, זה שבוע זוגי.'}${cc?` עד עכשיו: ${cc}.`:''}</span></div></div>`}
     h+=`</div>`}
-  h+=catsCard(P);
-  // achievements
+  if(tab==='today'){h+=catsCard(P);return h}
+  // ---- progress tab ----
+  h=h.slice(0,h.indexOf('<nav class="tabs"'))+h.slice(h.indexOf('</nav>')+6,h.indexOf('<div class="week"'));
+  h+=`<nav class="tabs" aria-label="מסכים"><button data-act="tab" data-tab="today" aria-pressed="false">${icon('today')}<span>היום</span></button><button data-act="tab" data-tab="progress" aria-pressed="true">${icon('progress')}<span>ההתקדמות</span></button></nav>`;
+  h+=`<div class="weekline"><span>השבוע: <b>${done}</b> מתוך <b>${target}</b>${done>=target?' · היעד השבועי הושג':''}</span>${st?`<span><b>${st}</b> ${st===1?'שבוע':'שבועות'} ברצף</span>`:''}</div>`;
+  if(!logsOf(P).length)h+=`<div class="card empty-prog"><div class="flashrow">${cat('elphie','sitSleepy')}<div><h3>עוד אין מה להראות</h3><div class="muted">אחרי האימון הראשון יופיעו כאן סיכומים, הישגים והיסטוריה.</div></div></div></div>`;
   if(logsOf(P).length){h+=monthCard(P);const A=achievements(P);const got=A.filter(a=>a.ok);const next=A.find(a=>!a.ok);
     h+=`<div class="card"><h3>הישגים</h3><div class="badges">${got.map(a=>`<span class="badge">★ ${esc(a.t)}</span>`).join('')}${next?`<span class="badge locked">הבא: ${esc(next.t)}${next.left>0?` (עוד ${next.left})`:''}</span>`:''}</div></div>`;
     const wks=[];for(let i=7;i>=0;i--){const w=addDays(ws,-7*i);wks.push({w,n:weekDone(P,w)})}
     h+=`<div class="card"><h3>8 השבועות האחרונים</h3><div class="weeks">${wks.map(x=>`<div class="wk"><span class="${x.n>=target?'met':x.n?'part':''}" title="שבוע ${dm(x.w)}: ${x.n} אימונים">${x.n||''}</span>${dm(x.w)}</div>`).join('')}</div><div class="muted">משבצת מלאה: היעד השבועי הושג (${target} אימונים).</div></div>`;
-    const recent=logsOf(P).sort(byNewest).slice(0,6);
-    h+=`<div class="card"><h3>אחרונים</h3><div class="hist">${recent.map(l=>{const del=ST.confirm==='del:'+l.id;const ch=ST.cheers.filter(c=>c.logId===l.id);return `<div class="hrow"><span class="d">${DAYS[parseD(l.date).getDay()]} ${dm(l.date)}</span><span class="t">${esc(l.title)}${l.minutes?` · ${l.minutes} דק׳`:''}${l.short?' · קצר':''}${l.with&&l.with.length?' · ביחד':''}${l.feel?' · '+['','קל','בסדר','קשה'][l.feel]:''}${ch.length?` · <span title="${esc(ch.map(c=>'כיף מ'+name(c.from)).join(', '))}">${paw()}</span>`:''}</span>${ST.readOnly?'':del?`<button class="btn sm danger" data-act="delok" data-id="${l.id}">למחוק?</button><button class="btn sm ghost" data-act="cancel">לא</button>`:`<button class="btn sm ghost" data-act="del" data-id="${l.id}">מחיקה</button>`}</div>`}).join('')}</div></div>`}
+    const recent=logsOf(P).sort(byNewest).slice(0,ST.histAll?60:10);
+    h+=`<div class="card"><h3>אחרונים</h3><div class="hist">${recent.map(l=>{const del=ST.confirm==='del:'+l.id;const ch=ST.cheers.filter(c=>c.logId===l.id);return `<div class="hrow"><span class="d">${DAYS[parseD(l.date).getDay()]} ${dm(l.date)}</span><span class="t">${esc(l.title)}${l.minutes?` · ${l.minutes} דק׳`:''}${l.short?' · קצר':''}${l.with&&l.with.length?' · ביחד':''}${l.feel?' · '+['','קל','בסדר','קשה'][l.feel]:''}${ch.length?` · <span title="${esc(ch.map(c=>'כיף מ'+name(c.from)).join(', '))}">${paw()}</span>`:''}</span>${ST.readOnly?'':del?`<button class="btn sm danger" data-act="delok" data-id="${l.id}">למחוק?</button><button class="btn sm ghost" data-act="cancel">לא</button>`:`<button class="btn sm ghost" data-act="del" data-id="${l.id}">מחיקה</button>`}</div>`}).join('')}</div>${logsOf(P).length>10&&!ST.histAll?'<button class="btn ghost sm" data-act="histall">להציג הכול</button>':''}</div>`}
   return h;
 }
 function heroHTML(P,t,ws,dow,R,done,target){
@@ -769,16 +931,16 @@ function heroHTML(P,t,ws,dow,R,done,target){
   const gymBtn=`<button class="go alt" data-act="start" data-w="gym" style="border-color:transparent">היום בחדר כושר? לאימון חדר כושר</button>`;
   if(!R)return `<section class="hero has-cat"><div class="peeks">${cat('mika','peek')}${cat('elphie','peek')}</div><span class="bubble" style="--bl:172px">מיאו!</span><div class="eyebrow">${who}מתחילים</div><h2>באילו ימים נוח להתאמן?</h2><div class="meta">בוחרים ימים פעם אחת, ובכל יום כזה האימון כבר יחכה כאן, מוכן להתחלה.</div><div class="row">${ST.readOnly?'':`<button class="go" data-act="plan">לבחור ימים</button>`}<button class="go alt" data-act="lib">או פשוט להתחיל אימון עכשיו</button></div></section>`;
   const todays=doneOn(P,t);
-  if(todays.length)return `<section class="hero has-cat"><div class="peeks">${cat('mika','peekHappy')}</div><span class="bubble">מיקה גאה בך!</span><div class="eyebrow">${who}היום, ${DAYS[dow]}</div><h2>✓ ${esc(todays[0].title)}</h2><div class="meta">${done>=target?'היעד השבועי הושג. כל אימון נוסף הוא בונוס.':`עוד ${target-done} ${target-done===1?'אימון':'אימונים'} השבוע ליעד.`}</div><div class="row"><button class="go alt" data-act="lib">עוד אימון</button></div></section>`;
+  if(todays.length)return `<section class="hero">${heroArt('done')}<div class="eyebrow">${who}היום, ${DAYS[dow]}</div><h2>✓ ${esc(todays[0].title)}</h2><div class="meta">${done>=target?'היעד השבועי הושג. כל אימון נוסף הוא בונוס.':`עוד ${target-done} ${target-done===1?'אימון':'אימונים'} השבוע ליעד.`}</div><div class="row"><button class="go alt" data-act="lib">עוד אימון</button></div></section>`;
   const wid=R[dow];
   if(wid&&LIB[wid]){const w=LIB[wid];
-    return `<section class="hero has-cat"><div class="peeks">${cat('mika','peek')}</div><span class="bubble">מיקה כבר מחכה</span><div class="eyebrow">${who}האימון של היום · ${DAYS[dow]}</div><h2>${esc(w.name)}</h2><div class="meta">${w.min} דקות · ${esc(w.where)}${PROG.has(wid)?` · רמה ${levelOf(P,wid)+1}`:''}</div><div class="steps">${esc(stepLine(wid,P))}</div>
+    return `<section class="hero">${heroArt(heroKind(wid))}<div class="eyebrow">${who}האימון של היום · ${DAYS[dow]}</div><h2>${esc(w.name)}</h2><div class="meta">${w.min} דקות · ${esc(w.where)}${PROG.has(wid)?` · רמה ${levelOf(P,wid)+1}`:''}</div><div class="steps">${esc(stepLine(wid,P))}</div>
     <div class="row"><button class="go" data-act="energy" data-w="${wid}">להתחיל</button>${wid!=='gym'?gymBtn:''}</div></section>`}
   let missed=null;for(let i=0;i<dow;i++){const d=addDays(ws,i);if(R[i]&&!doneOn(P,d).length)missed={i,w:R[i]}}
   if(missed&&done<target&&LIB[missed.w]){const w=LIB[missed.w];
-    return `<section class="hero has-cat"><div class="peeks">${cat('elphie','peek')}</div><span class="bubble">עוד אפשר!</span><div class="eyebrow">${who}היום יום מנוחה</div><h2>האימון של יום ${DAYS[missed.i]} עוד מחכה</h2><div class="meta">אפשר להשלים אותו היום: ${esc(w.name)}, ${w.min} דקות. ככה השבוע נשאר במסלול.</div>
+    return `<section class="hero">${heroArt('makeup')}<div class="eyebrow">${who}היום יום מנוחה</div><h2>האימון של יום ${DAYS[missed.i]} עוד מחכה</h2><div class="meta">אפשר להשלים אותו היום: ${esc(w.name)}, ${w.min} דקות. ככה השבוע נשאר במסלול.</div>
     <div class="row"><button class="go" data-act="energy" data-w="${missed.w}">להשלים עכשיו</button>${gymBtn}</div></section>`}
-  return `<section class="hero calm"><div class="eyebrow" style="color:var(--muted)">${who}${DAYS[dow]}</div><div class="calmcat">${cat('elphie','sleep','','אלפי ישנה')}<div><h2>היום יום מנוחה</h2><div class="muted">גם אלפי במצב מנוחה. ואם בא לך לזוז בכל זאת:</div></div></div>
+  return `<section class="hero calm"><div class="eyebrow" style="color:var(--muted)">${who}${DAYS[dow]}</div>${heroArt('rest')}<h2>היום יום מנוחה</h2><div class="muted">גם מיקה ואלפי במצב מנוחה. ואם בא לך לזוז בכל זאת:</div>
   <div class="pickgrid">${['walk','stretch'].map(k=>`<button class="pick" data-act="start" data-w="${k}"><b>${LIB[k].name}</b><span>${LIB[k].min} דקות</span></button>`).join('')}</div><button class="go alt" data-act="start" data-w="gym">יוצאים לחדר כושר? לאימון חדר כושר</button></section>`;
 }
 
@@ -878,6 +1040,9 @@ app.addEventListener('click',async e=>{
   else if(a==='notify')openNotify();
   else if(a==='ql')quickLog(b);
   else if(a==='undo')undoQuick();
+  else if(a==='tab'){ST.tab=b.dataset.tab;render();scrollTo(0,0)}
+  else if(a==='histall'){ST.histAll=true;render()}
+  else if(a==='pet2'){const w=b.parentElement;const sv=w.querySelector('.scene [data-who="'+b.dataset.who+'"]');if(sv){sv.classList.remove('hop');void sv.getBoundingClientRect();sv.classList.add('hop')}w.querySelector('.petbub')?.remove();const sp=document.createElement('span');sp.className='petbub';sp.textContent=['מיאו!','פררר…','עוד חטיף?','מיאו מיאו'][Math.floor(Math.random()*4)];sp.style.left=(b.offsetLeft+b.offsetWidth/2)+'px';sp.style.top=(b.offsetTop-6)+'px';w.appendChild(sp);setTimeout(()=>sp.remove(),1600)}
   else if(a==='pet'){const sv=b.querySelector('svg');sv.classList.remove('hop');void sv.getBoundingClientRect();sv.classList.add('hop');const row=b.parentElement;row.querySelector('.petbub')?.remove();const sp=document.createElement('span');sp.className='petbub';sp.textContent=['מיאו!','פררר…','עוד חטיף?','מיאו מיאו'][Math.floor(Math.random()*4)];sp.style.left=(b.offsetLeft+b.offsetWidth/2)+'px';row.appendChild(sp);setTimeout(()=>sp.remove(),1600)}
   else if(a==='swap')openSwap();
   else if(a==='with'){const id=b.dataset.id;r.with=r.with||[];r.with=r.with.includes(id)?r.with.filter(x=>x!==id):r.with.concat([id]);renderRun()}

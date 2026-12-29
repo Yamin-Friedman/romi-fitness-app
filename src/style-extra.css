@@ -1,0 +1,60 @@
+
+/* ---- the cats' room colours ---- */
+:root{--sc-wall:#FDEBDA;--sc-floor:#E8C5A4;--sc-base:#DDAE86;--sc-sky:#BFE3F5;--sc-sun:#FFD45C;--sc-wood:#C98B5A;--sc-wood2:#DDA273;--sc-couch:#6FAE9F;--sc-couch2:#86C2B3;--sc-rug:#F4BFA6}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--sc-wall:#3A2B24;--sc-floor:#2B201B;--sc-base:#4A372D;--sc-sky:#2A3B60;--sc-sun:#F1E4B2;--sc-wood:#7A5238;--sc-wood2:#8E6244;--sc-couch:#3E6C64;--sc-couch2:#4C8076;--sc-rug:#563832}}
+:root[data-theme="dark"]{--sc-wall:#3A2B24;--sc-floor:#2B201B;--sc-base:#4A372D;--sc-sky:#2A3B60;--sc-sun:#F1E4B2;--sc-wood:#7A5238;--sc-wood2:#8E6244;--sc-couch:#3E6C64;--sc-couch2:#4C8076;--sc-rug:#563832}
+
+/* ---- header: one line, drawn icons ---- */
+.top{gap:6px}
+.top h1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(18px,5.3vw,22px)}
+.title-cats{flex:none}.title-cats .cat{width:27px}.title-cats .cat+.cat{margin-inline-start:-7px}
+.iconbtn.ib{width:38px;height:38px;padding:0;display:grid;place-items:center;flex:none;color:var(--ink)}
+.ico{width:22px;height:22px;display:block}
+
+/* ---- bottom tabs ---- */
+.app{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+.tabs{position:fixed;inset:auto 0 0 0;z-index:20;display:flex;justify-content:center;gap:8px;background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 16px calc(6px + env(safe-area-inset-bottom,0px));direction:rtl}
+.tabs button{flex:1;max-width:220px;border:0;background:none;display:grid;justify-items:center;gap:1px;padding:6px 4px;border-radius:14px;color:var(--muted);font-weight:700;font-size:13px}
+.tabs button[aria-pressed="true"]{color:var(--accent);background:var(--sunk)}
+.tabs .ico{width:24px;height:24px}
+
+/* ---- pictures in the big card: art in the left column beside the title ---- */
+.hero:has(>.heroart){grid-template-columns:1fr auto;column-gap:6px}
+.hero>*{grid-column:1/-1}
+.hero>.heroart{grid-column:2;grid-row:1/span 3;align-self:start;width:104px;margin:-8px -6px 0 0}
+.hero>.eyebrow,.hero>h2,.hero>.meta{grid-column:1}
+.hero>.heroart.two{width:132px;display:flex}.heroart.two .cat{width:50%}
+.hero>.heroart.wide{width:120px;margin-top:4px}
+.heroart .cat{width:100%}
+.hero.calm>.heroart.rest{grid-column:1/-1;grid-row:auto;width:min(260px,80%);margin:0 auto;justify-self:center}
+.hero.calm>h2,.hero.calm>.muted{text-align:center}
+
+/* ---- the room scene ---- */
+.sceneWrap{position:relative}
+.scene{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line)}
+.pethit{position:absolute;border:0;background:transparent;border-radius:14px;padding:0;cursor:pointer}
+.pethit:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sceneWrap .petbub{transform:translate(-50%,-100%)}
+.empty-prog .cat{width:70px}
+
+/* ---- small, gentle motion ---- */
+@media (prefers-reduced-motion:no-preference){
+  .cat .eyes{transform-box:fill-box;transform-origin:center;animation:blink 5.2s infinite}
+  .catscard [data-who="mika"] .eyes,.heroart .cat+.cat .eyes,.title-cats .cat+.cat .eyes{animation-delay:-2.1s;animation-duration:6.3s}
+  @keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+  .cat .tail{animation:wag 3s ease-in-out infinite}
+  @keyframes wag{50%{transform:rotate(-7deg)}}
+  .walker .legs{transform-box:view-box;transform-origin:66px 92px;animation:stride .5s ease-in-out infinite alternate}
+  .walker .legs.b{animation-direction:alternate-reverse}
+  @keyframes stride{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+  .walker{animation:trot .5s ease-in-out infinite alternate}
+  @keyframes trot{to{transform:translateY(-2px)}}
+  .cat.bounce{animation:bounce 1.8s ease-in-out infinite;transform-origin:50% 100%}
+  .heroart .cat.bounce+.cat.bounce{animation-delay:-.9s}
+  @keyframes bounce{50%{transform:translateY(-4px)}}
+  .scene .placed{transform-box:fill-box;transform-origin:50% 100%}
+  .scene .placed.hop,.sceneWrap.hopnow .placed{animation:hop .55s ease-out 2}
+  .sceneWrap.hopnow [data-who="mika"]{animation-delay:.15s}
+}
+
+.qrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qchip{justify-content:center}

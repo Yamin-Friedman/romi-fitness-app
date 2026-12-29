@@ -6,7 +6,7 @@ web shell (head, manifest, sign-in gate, Firebase scripts) and the notifications
 """
 import sys, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-src = pathlib.Path(sys.argv[1]).read_text(encoding='utf8')
+src = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / 'src' / 'app-base.html').read_text(encoding='utf8')
 s = src
 
 def rep(a, b, cnt=1):
@@ -25,9 +25,6 @@ rep("ST.err='כדי לשמור אימונים צריך להתחבר לחשבון
 rep("ST.err=e&&e.code==='quota_exceeded'?", "ST.err=e&&(e.code==='quota_exceeded'||e.code==='resource-exhausted')?")
 rep(":e&&e.code==='invalid_argument'?'השמירה נדחתה. כנראה יש לך הרשאת צפייה בלבד.'", ":e&&(e.code==='invalid_argument'||e.code==='permission-denied')?'השמירה נדחתה: לחשבון הזה אין הרשאה.'")
 rep("catch(e){if(e&&e.code==='invalid_argument')ST.readOnly=true}", "catch(e){if(e&&(e.code==='invalid_argument'||e.code==='permission-denied'))ST.readOnly=true}")
-# header: bell next to the guide button
-rep('<button class="iconbtn q" data-act="guide" aria-label="איך זה עובד">?</button></div>`;',
-    '<button class="iconbtn q" data-act="notify" aria-label="התראות">${pushOn()?\'🔔\':\'🔕\'}</button><button class="iconbtn q" data-act="guide" aria-label="איך זה עובד">?</button></div>`;')
 # home card: offer notifications instead of the calendar file
 rep("if(P===ST.me&&ST.dl&&routineOf(P)&&!ST.readOnly&&!ls('icsDone')&&!ST.remindHide)h+=`<div class=\"card remind\"><div class=\"flashrow\">${cat('mika','peek')}<div style=\"display:grid;gap:2px\"><h3>שמיקה תזכיר?</h3><div class=\"muted\">להוסיף את ימי האימון ליומן בטלפון, עם התראה.</div></div></div><div style=\"display:flex;gap:8px\"><button class=\"btn primary\" data-act=\"remind\" style=\"flex:1\">להוסיף ליומן</button><button class=\"btn ghost\" data-act=\"remindno\">לא עכשיו</button></div></div>`;",
     "if(P===ST.me&&ST.push&&routineOf(P)&&!ST.readOnly&&!pushOn()&&!ls('pushAsk')&&!ST.remindHide)h+=`<div class=\"card remind\"><div class=\"flashrow\">${cat('mika','peek')}<div style=\"display:grid;gap:2px\"><h3>שמיקה תזכיר?</h3><div class=\"muted\">התראה בטלפון בימי האימון, וגם כש${esc(partnerName())} מסיים אימון.</div></div></div><div style=\"display:flex;gap:8px\"><button class=\"btn primary\" data-act=\"notify\" style=\"flex:1\">להפעיל התראות</button><button class=\"btn ghost\" data-act=\"remindno\">לא עכשיו</button></div></div>`;")
@@ -46,7 +43,7 @@ rep("${ST.flash.sub?`<span class=\"muted\">${esc(ST.flash.sub)}</span>`:''}</div
     "${ST.flash.sub?`<span class=\"muted\">${esc(ST.flash.sub)}</span>`:''}</div>${ST.flash.undo?'<button class=\"btn sm\" data-act=\"undo\">ביטול</button>':''}</div></div>`;")
 rep("  else if(a==='notify')openNotify();", "  else if(a==='notify')openNotify();\n  else if(a==='ql')quickLog(b);\n  else if(a==='undo')undoQuick();")
 # notifications module
-ui = (ROOT / 'src' / 'notify-ui.js').read_text(encoding='utf8') + (ROOT / 'src' / 'quick.js').read_text(encoding='utf8')
+ui = ''.join((ROOT / 'src' / f).read_text(encoding='utf8') for f in ('art.js', 'notify-ui.js', 'quick.js'))
 rep('// ---------- render ----------', ui + '// ---------- render ----------')
 
 head, rest = s.split('<style>', 1)
@@ -80,7 +77,7 @@ out = f'''<!doctype html>
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 {head.strip()}
-<style>{style}{EXTRA_CSS}</style>
+<style>{style}{EXTRA_CSS}{(ROOT / 'src' / 'style-extra.css').read_text(encoding='utf8')}</style>
 </head>
 <body>
 <div id="gate" hidden></div>
